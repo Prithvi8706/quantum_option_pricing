@@ -1,0 +1,124 @@
+{
+ "M": 11.109317714620758,
+ "M_check": 11.109317714620758,
+ "counts": {
+  "clip_in": 416,
+  "exp_in": 416,
+  "exp_out": 416,
+  "increments": 416,
+  "normals": 468
+ },
+ "critical_path_forward": 412,
+ "financial": {
+  "ccx": 24275136,
+  "toffoli_depth": 906
+ },
+ "iterate": {
+  "D_eff": 972.27064,
+  "binding": "supply",
+  "ccx": 24306766,
+  "gap_supply_over_depth": 1.0343304680851064,
+  "supply_depth": 972.27064,
+  "toffoli_depth": 940
+ },
+ "overhead_share_of_layers": 0.006050076289106642,
+ "schema": "oracle-cost-ledger-step7-v1",
+ "shared": [],
+ "stages": {
+  "clip": {
+   "batch_owner_toffoli_depth": 36,
+   "calls": 1666,
+   "ccx": 475904,
+   "critical_path_forward": 18,
+   "ops_const": 0,
+   "ops_lt": 236288,
+   "ops_select": 239616,
+   "share_of_iterate_ccx": 0.019579075225391974,
+   "supply_layers": 19.03616
+  },
+  "correlation": {
+   "batch_owner_toffoli_depth": 78,
+   "calls": 1301,
+   "ccx": 1977040,
+   "critical_path_forward": 39,
+   "ops_add": 384384,
+   "ops_cmul": 1592656,
+   "ops_const": 0,
+   "share_of_iterate_ccx": 0.08133702360898196,
+   "supply_layers": 79.0816
+  },
+  "exp": {
+   "batch_owner_toffoli_depth": 306,
+   "calls": 6657,
+   "ccx": 12030720,
+   "critical_path_forward": 153,
+   "ops_add": 731328,
+   "ops_bits": 0,
+   "ops_cmul": 3674944,
+   "ops_const": 0,
+   "ops_lookup": 2087488,
+   "ops_mul": 4808128,
+   "ops_shift": 485056,
+   "ops_sub": 243776,
+   "share_of_iterate_ccx": 0.4949535450335104,
+   "supply_layers": 481.2288
+  },
+  "normals": {
+   "batch_owner_toffoli_depth": 112,
+   "calls": 2809,
+   "ccx": 8000928,
+   "critical_path_forward": 39,
+   "ops_add": 548496,
+   "ops_bits": 0,
+   "ops_const": 0,
+   "ops_lookup": 7252128,
+   "ops_lt": 65520,
+   "ops_select": 134784,
+   "share_of_iterate_ccx": 0.3291646449387796,
+   "supply_layers": 320.03712
+  },
+  "prefix": {
+   "batch_owner_toffoli_depth": 84,
+   "calls": 2001,
+   "ccx": 1172000,
+   "critical_path_forward": 42,
+   "ops_add": 1172000,
+   "ops_const": 0,
+   "share_of_iterate_ccx": 0.04821702730836344,
+   "supply_layers": 46.88
+  },
+  "reflection": {
+   "ccx": 30940,
+   "share_of_iterate_ccx": 0.001272896608294168,
+   "supply_layers": 1.2376,
+   "toffoli_depth": 16
+  },
+  "selector_x2": {
+   "ccx": 690,
+   "share_of_iterate_ccx": 2.8387157715674723e-05,
+   "supply_layers": 0.0276,
+   "toffoli_depth": 18
+  },
+  "shared": {
+   "ccx": 0,
+   "share_of_iterate_ccx": 0.0,
+   "supply_layers": 0.0
+  },
+  "tail": {
+   "batch_owner_toffoli_depth": 290,
+   "calls": 942,
+   "ccx": 618544,
+   "critical_path_forward": 121,
+   "ops_add": 578046,
+   "ops_cmul": 7402,
+   "ops_const": 0,
+   "ops_lt": 17264,
+   "ops_positive": 142,
+   "ops_select": 14976,
+   "ops_sub": 714,
+   "share_of_iterate_ccx": 0.025447400118962762,
+   "supply_layers": 24.74176
+  }
+ },
+ "window_overhead_layers": 597280
+}
