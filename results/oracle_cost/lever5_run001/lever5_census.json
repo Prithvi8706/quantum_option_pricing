@@ -1,0 +1,146 @@
+{
+ "schema": "oracle-cost-lever5-census-v1",
+ "baseline": {
+  "ccx": 24306766,
+  "depth": 940,
+  "M": 11.109317714620758
+ },
+ "lookups": [
+  {
+   "key": "163f472d2372cedcd11b",
+   "table": "exp_hi",
+   "q": 14,
+   "s_built": 4,
+   "data_bits": 42,
+   "forward_ccx": 1652,
+   "forward_ccx_formula": 1652,
+   "noop_dropped": 0,
+   "best_s": 4,
+   "best_ccx": 1652,
+   "calls": 416,
+   "iterate_ccx": 1374464,
+   "at_optimum": true
+  },
+  {
+   "key": "72bfa3e77b8a1a5ad826",
+   "table": "exp_mid",
+   "q": 13,
+   "s_built": 4,
+   "data_bits": 26,
+   "forward_ccx": 857,
+   "forward_ccx_formula": 900,
+   "noop_dropped": 43,
+   "best_s": 4,
+   "best_ccx": 900,
+   "calls": 416,
+   "iterate_ccx": 713024,
+   "at_optimum": true
+  },
+  {
+   "key": "d96fbbe34ee835f4192f",
+   "table": "alias",
+   "q": 18,
+   "s_built": 6,
+   "data_bits": 58,
+   "forward_ccx": 7748,
+   "forward_ccx_formula": 7748,
+   "noop_dropped": 0,
+   "best_s": 6,
+   "best_ccx": 7748,
+   "calls": 468,
+   "iterate_ccx": 7252128,
+   "at_optimum": true
+  }
+ ],
+ "lookup_share": 0.3842393512983175,
+ "adders": {
+  "rows": [
+   {
+    "key": "0a015c91869a7ebdf1fb",
+    "op": "add",
+    "ccx": 435,
+    "calls": 140,
+    "iterate_ccx": 121800
+   },
+   {
+    "key": "0b96651b88c968eaa322",
+    "op": "sub",
+    "ccx": 357,
+    "calls": 1,
+    "iterate_ccx": 714
+   },
+   {
+    "key": "27a580680130d537822d",
+    "op": "add",
+    "ccx": 357,
+    "calls": 639,
+    "iterate_ccx": 456246
+   },
+   {
+    "key": "2e505015c0357a7d5990",
+    "op": "sub",
+    "ccx": 293,
+    "calls": 416,
+    "iterate_ccx": 243776
+   },
+   {
+    "key": "b68a49ea58bc0f199bc7",
+    "op": "add",
+    "ccx": 231,
+    "calls": 832,
+    "iterate_ccx": 384384
+   },
+   {
+    "key": "b8580498b1a915f0df2b",
+    "op": "add",
+    "ccx": 293,
+    "calls": 4184,
+    "iterate_ccx": 2451824
+   },
+   {
+    "key": "e80f9a1ac2a2755c0cfe",
+    "op": "lt",
+    "ccx": 166,
+    "calls": 52,
+    "iterate_ccx": 17264
+   },
+   {
+    "key": "ede8eeedb546425f5fb0",
+    "op": "lt",
+    "ccx": 142,
+    "calls": 832,
+    "iterate_ccx": 236288
+   },
+   {
+    "key": "f634ea0279eea0d2798c",
+    "op": "lt",
+    "ccx": 70,
+    "calls": 468,
+    "iterate_ccx": 65520
+   }
+  ],
+  "iterate_ccx": 3977816,
+  "share": 0.16365056544338313,
+  "ripple_ceiling_ccx": 21403038,
+  "M_ripple_ceiling_depth_unchanged": 10.742819132221088,
+  "note": "ceiling: ripple adders have Toffoli depth about 71 each, so depth would rise far above 940; runways sit between ripple and prefix on both axes"
+ },
+ "toffoli_only_floor": {
+  "M": 10.742819132221088,
+  "depth": 940,
+  "ccx_where_depth_binds": 23500000.0,
+  "cut_needed_to_reach_floor": 0.03319100533571595
+ },
+ "targets": {
+  "M10": {
+   "D_eff": 874.593883981581,
+   "ccx_max": 21864847.099539526,
+   "depth_max": 874
+  },
+  "M1": {
+   "D_eff": 82.13308345582527,
+   "ccx_max": 2053327.0863956318,
+   "depth_max": 82
+  }
+ }
+}
