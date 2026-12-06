@@ -1,0 +1,279 @@
+{
+ "schema": "oracle-cost-lever3-zx-todd-v1",
+ "baseline": {
+  "iterate_ccx": 24306766,
+  "depth": 940,
+  "M": 11.109317714620758
+ },
+ "zx_full_reduce": {
+  "financial_ccx": 12137568,
+  "leaves_with_toffolis": 23,
+  "leaves_measured": 22,
+  "iterate_ands_covered": 7998160,
+  "fraction_covered": 0.6589590270472635,
+  "T_saved_on_covered": 0,
+  "ccx_equiv_saved": 0.0,
+  "note": "forward-pass counts; the iterate is 2x forward on both sides, so the fraction is the same"
+ },
+ "zx_rows": [
+  {
+   "op": "lookup",
+   "ccx": 7748,
+   "ands": 600,
+   "t_in": 2400,
+   "t_out": 2400,
+   "calls": 468
+  },
+  {
+   "op": "mul",
+   "ccx": 3720,
+   "ands": 3720,
+   "t_in": 14880,
+   "t_out": 14880,
+   "calls": 416
+  },
+  {
+   "op": "add",
+   "ccx": 293,
+   "ands": 293,
+   "t_in": 1172,
+   "t_out": 1172,
+   "calls": 4184
+  },
+  {
+   "op": "cmul",
+   "ccx": 2417,
+   "ands": 2417,
+   "t_in": 9668,
+   "t_out": 9668,
+   "calls": 416
+  },
+  {
+   "op": "mul",
+   "ccx": 2059,
+   "ands": 2059,
+   "t_in": 8236,
+   "t_out": 8236,
+   "calls": 416
+  },
+  {
+   "op": "cmul",
+   "ccx": 2000,
+   "ands": 2000,
+   "t_in": 8000,
+   "t_out": 8000,
+   "calls": 416
+  },
+  {
+   "op": "cmul",
+   "ccx": 1682,
+   "ands": 1682,
+   "t_in": 6728,
+   "t_out": 6728,
+   "calls": 416
+  },
+  {
+   "op": "lookup",
+   "ccx": 1652,
+   "ands": 600,
+   "t_in": 2400,
+   "t_out": 2400,
+   "calls": 416
+  },
+  {
+   "op": "shift",
+   "ccx": 583,
+   "ands": 583,
+   "t_in": 2332,
+   "t_out": 2332,
+   "calls": 416
+  },
+  {
+   "op": "add",
+   "ccx": 357,
+   "ands": 357,
+   "t_in": 1428,
+   "t_out": 1428,
+   "calls": 639
+  },
+  {
+   "op": "select",
+   "ccx": 144,
+   "ands": 144,
+   "t_in": 576,
+   "t_out": 576,
+   "calls": 1352
+  },
+  {
+   "op": "add",
+   "ccx": 231,
+   "ands": 231,
+   "t_in": 924,
+   "t_out": 924,
+   "calls": 832
+  },
+  {
+   "op": "sub",
+   "ccx": 293,
+   "ands": 293,
+   "t_in": 1172,
+   "t_out": 1172,
+   "calls": 416
+  },
+  {
+   "op": "lt",
+   "ccx": 142,
+   "ands": 142,
+   "t_in": 568,
+   "t_out": 568,
+   "calls": 832
+  },
+  {
+   "op": "cmul",
+   "ccx": 1858,
+   "ands": 1858,
+   "t_in": 7432,
+   "t_out": 7432,
+   "calls": 52
+  },
+  {
+   "op": "add",
+   "ccx": 435,
+   "ands": 435,
+   "t_in": 1740,
+   "t_out": 1740,
+   "calls": 140
+  },
+  {
+   "op": "lt",
+   "ccx": 70,
+   "ands": 70,
+   "t_in": 280,
+   "t_out": 280,
+   "calls": 468
+  },
+  {
+   "op": "lt",
+   "ccx": 166,
+   "ands": 166,
+   "t_in": 664,
+   "t_out": 664,
+   "calls": 52
+  },
+  {
+   "op": "cmul",
+   "ccx": 1987,
+   "ands": 1987,
+   "t_in": 7948,
+   "t_out": 7948,
+   "calls": 1
+  },
+  {
+   "op": "cmul",
+   "ccx": 1714,
+   "ands": 1714,
+   "t_in": 6856,
+   "t_out": 6856,
+   "calls": 1
+  },
+  {
+   "op": "sub",
+   "ccx": 357,
+   "ands": 357,
+   "t_in": 1428,
+   "t_out": 1428,
+   "calls": 1
+  },
+  {
+   "op": "positive",
+   "ccx": 71,
+   "ands": 71,
+   "t_in": 284,
+   "t_out": 284,
+   "calls": 1
+  }
+ ],
+ "todd_8and_windows": [
+  {
+   "key": "b8580498b1a915f0df2b",
+   "op": "add",
+   "ccx": 293,
+   "window_ands": 8,
+   "mode": "todd",
+   "windows": 10,
+   "ands_covered": 80,
+   "t_v4_covered": 320,
+   "t_input": 320,
+   "t_out": 320,
+   "secs": 498.8
+  },
+  {
+   "key": "0a6de0d280a81655f628",
+   "op": "select",
+   "ccx": 144,
+   "window_ands": 8,
+   "mode": "todd",
+   "windows": 10,
+   "ands_covered": 80,
+   "t_v4_covered": 320,
+   "t_input": 320,
+   "t_out": 320,
+   "secs": 73.5
+  },
+  {
+   "key": "ede8eeedb546425f5fb0",
+   "failed": 124
+  },
+  {
+   "key": "b78dffdb0f929f1f51e9",
+   "failed": 124
+  },
+  {
+   "key": "751ac3468232b6aff42d",
+   "failed": 124
+  },
+  {
+   "key": "b46f1d7c6fbe13a07526",
+   "stopped": "killed by me after 334 s"
+  }
+ ],
+ "timeouts_or_failures": [
+  {
+   "file": "zx_all.jsonl",
+   "key": "0a6de0d280a81655f628",
+   "failed": 1
+  },
+  {
+   "file": "zx_all.jsonl",
+   "key": "163f472d2372cedcd11b",
+   "failed": 124
+  },
+  {
+   "file": "zxs_sample.jsonl",
+   "key": "72bfa3e77b8a1a5ad826",
+   "failed": 124
+  },
+  {
+   "file": "zxf_full.jsonl",
+   "key": "163f472d2372cedcd11b",
+   "failed": 124
+  },
+  {
+   "file": "zxf_full.jsonl",
+   "key": "d96fbbe34ee835f4192f",
+   "failed": 124
+  }
+ ],
+ "rerun_check": {
+  "key": "10f6d76a1a6e300aa029",
+  "op": "positive",
+  "t_v4": 284,
+  "t_full_reduce_first": 284,
+  "t_full_reduce_rerun": 284,
+  "note": "T identical; gate and qubit counts differ (995/214 first, 1066/285 rerun) because the first row predates the fresh-AND handling now in zx_leaf.py"
+ },
+ "floor_any_toffoli_only_cut": {
+  "M": 10.742819132221088,
+  "note": "depth 940 binds once Toffolis fall 3.32%"
+ }
+}
