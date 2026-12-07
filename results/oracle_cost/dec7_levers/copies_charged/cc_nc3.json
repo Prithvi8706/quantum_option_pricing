@@ -1,0 +1,654 @@
+{
+ "asm": "/home/user/scratch/oracle/s6_asm_nc3",
+ "by_model": {
+  "free": {
+   "batch_fanout_layers": 0,
+   "d_eff": 848,
+   "financial": 814,
+   "iterate": 848,
+   "m_step7": 9.697972498229014,
+   "reflection": 15,
+   "selector": 9
+  },
+  "multi": {
+   "batch_fanout_layers": 56,
+   "d_eff": 1666,
+   "financial": 1594,
+   "iterate": 1666,
+   "m_step7": 18.988021917854187,
+   "reflection": 15,
+   "selector": 28
+  },
+  "tree": {
+   "batch_fanout_layers": 328,
+   "d_eff": 2448,
+   "financial": 2364,
+   "iterate": 2448,
+   "m_step7": 27.869218306786816,
+   "reflection": 15,
+   "selector": 34
+  },
+  "v4": {
+   "batch_fanout_layers": 0,
+   "d_eff": 1124,
+   "financial": 1090,
+   "iterate": 1124,
+   "m_step7": 12.832512400205234,
+   "reflection": 15,
+   "selector": 9
+  }
+ },
+ "ccx": 13487838,
+ "counts": {
+  "leaf_copies": 35041,
+  "leaf_erases": 33904,
+  "max_batch_readers": 416,
+  "noop_gates": 734,
+  "reflection": [
+   0,
+   0,
+   0
+  ],
+  "selector": [
+   927,
+   927,
+   0
+  ]
+ },
+ "leaves": {
+  "06d606ce57e130750c11": {
+   "copies": 0,
+   "depth": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "depth_outs_as_inputs": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "erases": 0,
+   "noop": 0,
+   "op": "const"
+  },
+  "0a6de0d280a81655f628": {
+   "copies": 144,
+   "depth": {
+    "free": 2,
+    "multi": 4,
+    "tree": 16,
+    "v4": 2
+   },
+   "depth_outs_as_inputs": {
+    "free": 2,
+    "multi": 4,
+    "tree": 16,
+    "v4": 2
+   },
+   "erases": 72,
+   "noop": 0,
+   "op": "select"
+  },
+  "0bdab168c5bee673bae3": {
+   "copies": 72,
+   "depth": {
+    "free": 0,
+    "multi": 1,
+    "tree": 6,
+    "v4": 0
+   },
+   "depth_outs_as_inputs": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "erases": 0,
+   "noop": 0,
+   "op": "bits"
+  },
+  "0f1f39224399cac3960e": {
+   "copies": 0,
+   "depth": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "depth_outs_as_inputs": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "erases": 0,
+   "noop": 0,
+   "op": "const"
+  },
+  "10f6d76a1a6e300aa029": {
+   "copies": 71,
+   "depth": {
+    "free": 1,
+    "multi": 3,
+    "tree": 15,
+    "v4": 1
+   },
+   "depth_outs_as_inputs": {
+    "free": 1,
+    "multi": 3,
+    "tree": 15,
+    "v4": 1
+   },
+   "erases": 71,
+   "noop": 0,
+   "op": "positive"
+  },
+  "37282c74167f6bd51997": {
+   "copies": 1885,
+   "depth": {
+    "free": 12,
+    "multi": 31,
+    "tree": 45,
+    "v4": 12
+   },
+   "depth_outs_as_inputs": {
+    "free": 12,
+    "multi": 30,
+    "tree": 44,
+    "v4": 12
+   },
+   "erases": 1858,
+   "noop": 0,
+   "op": "lookup",
+   "unlookup_copies": 378,
+   "unlookup_depth": {
+    "free": 6,
+    "multi": 18,
+    "tree": 20,
+    "v4": 6
+   },
+   "unlookup_erases": 378,
+   "unlookup_noop": 0
+  },
+  "38221f01b8d0e5adb4ed": {
+   "copies": 1829,
+   "depth": {
+    "free": 21,
+    "multi": 41,
+    "tree": 46,
+    "v4": 25
+   },
+   "depth_outs_as_inputs": {
+    "free": 21,
+    "multi": 41,
+    "tree": 46,
+    "v4": 25
+   },
+   "erases": 1757,
+   "noop": 78,
+   "op": "cmul"
+  },
+  "3d2e95889dc810acb50f": {
+   "copies": 1691,
+   "depth": {
+    "free": 21,
+    "multi": 41,
+    "tree": 46,
+    "v4": 24
+   },
+   "depth_outs_as_inputs": {
+    "free": 21,
+    "multi": 41,
+    "tree": 46,
+    "v4": 24
+   },
+   "erases": 1619,
+   "noop": 126,
+   "op": "cmul"
+  },
+  "44e35bf04ba3732a1cd4": {
+   "copies": 0,
+   "depth": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "depth_outs_as_inputs": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "erases": 0,
+   "noop": 0,
+   "op": "const"
+  },
+  "5a2e5fceef2cbe59987f": {
+   "copies": 250,
+   "depth": {
+    "free": 11,
+    "multi": 17,
+    "tree": 17,
+    "v4": 16
+   },
+   "depth_outs_as_inputs": {
+    "free": 11,
+    "multi": 17,
+    "tree": 17,
+    "v4": 16
+   },
+   "erases": 178,
+   "noop": 0,
+   "op": "add"
+  },
+  "627b3e26e7804bc9c9c4": {
+   "copies": 2333,
+   "depth": {
+    "free": 12,
+    "multi": 31,
+    "tree": 47,
+    "v4": 12
+   },
+   "depth_outs_as_inputs": {
+    "free": 12,
+    "multi": 30,
+    "tree": 46,
+    "v4": 12
+   },
+   "erases": 2292,
+   "noop": 0,
+   "op": "lookup",
+   "unlookup_copies": 378,
+   "unlookup_depth": {
+    "free": 6,
+    "multi": 18,
+    "tree": 20,
+    "v4": 6
+   },
+   "unlookup_erases": 378,
+   "unlookup_noop": 0
+  },
+  "62c9f0ea37cb84aabb9f": {
+   "copies": 96,
+   "depth": {
+    "free": 7,
+    "multi": 14,
+    "tree": 14,
+    "v4": 12
+   },
+   "depth_outs_as_inputs": {
+    "free": 7,
+    "multi": 13,
+    "tree": 13,
+    "v4": 12
+   },
+   "erases": 95,
+   "noop": 0,
+   "op": "lt"
+  },
+  "6412ee31870fbb275fee": {
+   "copies": 48,
+   "depth": {
+    "free": 6,
+    "multi": 12,
+    "tree": 12,
+    "v4": 10
+   },
+   "depth_outs_as_inputs": {
+    "free": 6,
+    "multi": 11,
+    "tree": 11,
+    "v4": 10
+   },
+   "erases": 47,
+   "noop": 0,
+   "op": "lt"
+  },
+  "6655dc479a9e9e89be18": {
+   "copies": 13,
+   "depth": {
+    "free": 0,
+    "multi": 1,
+    "tree": 1,
+    "v4": 0
+   },
+   "depth_outs_as_inputs": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "erases": 0,
+   "noop": 0,
+   "op": "bits"
+  },
+  "72ee8b9fb33e65f8d9e7": {
+   "copies": 0,
+   "depth": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "depth_outs_as_inputs": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "erases": 0,
+   "noop": 0,
+   "op": "const"
+  },
+  "7c2d6e0dfe786e51cd2b": {
+   "copies": 0,
+   "depth": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "depth_outs_as_inputs": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "erases": 0,
+   "noop": 0,
+   "op": "const"
+  },
+  "7ea72378c225cb66196f": {
+   "copies": 3929,
+   "depth": {
+    "free": 23,
+    "multi": 47,
+    "tree": 61,
+    "v4": 27
+   },
+   "depth_outs_as_inputs": {
+    "free": 23,
+    "multi": 47,
+    "tree": 61,
+    "v4": 27
+   },
+   "erases": 3857,
+   "noop": 284,
+   "op": "mul"
+  },
+  "a064fbecb1cf5eba5650": {
+   "copies": 0,
+   "depth": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "depth_outs_as_inputs": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "erases": 0,
+   "noop": 0,
+   "op": "const"
+  },
+  "a1e0ada2ffed594ce6ef": {
+   "copies": 227,
+   "depth": {
+    "free": 11,
+    "multi": 17,
+    "tree": 17,
+    "v4": 16
+   },
+   "depth_outs_as_inputs": {
+    "free": 11,
+    "multi": 17,
+    "tree": 17,
+    "v4": 16
+   },
+   "erases": 155,
+   "noop": 0,
+   "op": "add"
+  },
+  "a3ac52564cfc5ccc61a4": {
+   "copies": 46,
+   "depth": {
+    "free": 0,
+    "multi": 1,
+    "tree": 1,
+    "v4": 0
+   },
+   "depth_outs_as_inputs": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "erases": 0,
+   "noop": 0,
+   "op": "bits"
+  },
+  "b4dad3839097ecaca524": {
+   "copies": 2039,
+   "depth": {
+    "free": 21,
+    "multi": 41,
+    "tree": 50,
+    "v4": 24
+   },
+   "depth_outs_as_inputs": {
+    "free": 21,
+    "multi": 41,
+    "tree": 50,
+    "v4": 24
+   },
+   "erases": 1967,
+   "noop": 122,
+   "op": "cmul"
+  },
+  "b78dffdb0f929f1f51e9": {
+   "copies": 2715,
+   "depth": {
+    "free": 10,
+    "multi": 26,
+    "tree": 114,
+    "v4": 10
+   },
+   "depth_outs_as_inputs": {
+    "free": 10,
+    "multi": 25,
+    "tree": 114,
+    "v4": 10
+   },
+   "erases": 2643,
+   "noop": 0,
+   "op": "shift"
+  },
+  "b9067a9160db740cd5b0": {
+   "copies": 72,
+   "depth": {
+    "free": 0,
+    "multi": 1,
+    "tree": 3,
+    "v4": 0
+   },
+   "depth_outs_as_inputs": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "erases": 0,
+   "noop": 0,
+   "op": "cmul"
+  },
+  "b993ea6997dc809002a0": {
+   "copies": 0,
+   "depth": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "depth_outs_as_inputs": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "erases": 0,
+   "noop": 0,
+   "op": "const"
+  },
+  "b9d1ad2d077a4e90014d": {
+   "copies": 13,
+   "depth": {
+    "free": 0,
+    "multi": 1,
+    "tree": 1,
+    "v4": 0
+   },
+   "depth_outs_as_inputs": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "erases": 0,
+   "noop": 0,
+   "op": "bits"
+  },
+  "c78263aaf7cdd1d5acc0": {
+   "copies": 1413,
+   "depth": {
+    "free": 21,
+    "multi": 41,
+    "tree": 46,
+    "v4": 25
+   },
+   "depth_outs_as_inputs": {
+    "free": 21,
+    "multi": 41,
+    "tree": 46,
+    "v4": 25
+   },
+   "erases": 1341,
+   "noop": 124,
+   "op": "cmul"
+  },
+  "d4fed6aab38b7c8cf690": {
+   "copies": 112,
+   "depth": {
+    "free": 7,
+    "multi": 14,
+    "tree": 14,
+    "v4": 12
+   },
+   "depth_outs_as_inputs": {
+    "free": 7,
+    "multi": 13,
+    "tree": 13,
+    "v4": 12
+   },
+   "erases": 111,
+   "noop": 0,
+   "op": "lt"
+  },
+  "d96fbbe34ee835f4192f": {
+   "copies": 15613,
+   "depth": {
+    "free": 17,
+    "multi": 42,
+    "tree": 60,
+    "v4": 17
+   },
+   "depth_outs_as_inputs": {
+    "free": 17,
+    "multi": 41,
+    "tree": 59,
+    "v4": 17
+   },
+   "erases": 15555,
+   "noop": 0,
+   "op": "lookup",
+   "unlookup_copies": 2042,
+   "unlookup_depth": {
+    "free": 8,
+    "multi": 24,
+    "tree": 26,
+    "v4": 8
+   },
+   "unlookup_erases": 2042,
+   "unlookup_noop": 0
+  },
+  "eb11b809bde6518ebab7": {
+   "copies": 0,
+   "depth": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "depth_outs_as_inputs": {
+    "free": 0,
+    "multi": 0,
+    "tree": 0,
+    "v4": 0
+   },
+   "erases": 0,
+   "noop": 0,
+   "op": "const"
+  },
+  "ed53979ad3dd8b7627ae": {
+   "copies": 203,
+   "depth": {
+    "free": 10,
+    "multi": 16,
+    "tree": 16,
+    "v4": 15
+   },
+   "depth_outs_as_inputs": {
+    "free": 10,
+    "multi": 16,
+    "tree": 16,
+    "v4": 15
+   },
+   "erases": 131,
+   "noop": 0,
+   "op": "add"
+  },
+  "fd1f86565066b607cb31": {
+   "copies": 227,
+   "depth": {
+    "free": 11,
+    "multi": 17,
+    "tree": 17,
+    "v4": 16
+   },
+   "depth_outs_as_inputs": {
+    "free": 11,
+    "multi": 17,
+    "tree": 17,
+    "v4": 16
+   },
+   "erases": 155,
+   "noop": 0,
+   "op": "sub"
+  }
+ },
+ "models": {
+  "free": "commutation-aware ASAP schedule, every CX free",
+  "multi": "same schedule, each fan-out round from a root = 1 layer (multi-target CNOT); batch argument fan-out 1 layer out + 1 erase per pass",
+  "tree": "same schedule, i-th copy of a round at ceil(log2(i + 1)) (2-qubit CX doubling tree); batch argument fan-out 2 ceil(log2 k) per pass",
+  "v4": "v4 reaction depth in list order (step6_mbu.depth / unlookup.depth), every CX free"
+ },
+ "schema": "oracle-cost-copy-charged-v2",
+ "supply_depth": 539.51352,
+ "unlookup": "/home/user/scratch/oracle/ul_nc3"
+}
