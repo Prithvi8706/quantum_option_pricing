@@ -195,7 +195,9 @@ def narrow_validators(mapping, leaf_dir):
             narrow |= csum | topbit | allflags | clip
             stripped = {k: ({x: y for x, y in e.items() if x != "input_contract"} if k in narrow else e)
                         for k, e in metadata.items()}
-            res = original(target, source, stripped)
+            from research.oracle_cost import csum_ext  # storage reads bounds and masks through the extended ops
+            with csum_ext.patched():
+                res = original(target, source, stripped)
             res["narrow_calls_proved"] = proved
             return res
         V7._storage = storage

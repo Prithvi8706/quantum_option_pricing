@@ -24,7 +24,8 @@ from pathlib import Path
 import numpy as np
 
 from research.claim_debts_20261022.c11 import iterate_compile as C
-from research.claim_debts_20261022.c11.u2_wrapper import B, C as COEF, W, YB, make_u2_selector
+from research.claim_debts_20261022.c11.u2_wrapper import B, C as COEF_U2, W, YB, make_u2_selector
+from research.oracle_cost.payoff_cap import SELECTOR_COEF as COEF  # production cap (payoff_cap.py)
 
 # oracle_cost.tail_cuts fold: ORACLE_COST_SELECTOR="c,b,yb" replaces the selector constant, uniform width and Y width
 # (flag = [sel_b < c Y]); every pipeline module imports COEF, B, YB from here. Unset = C11's 211, 53, 46.
@@ -42,7 +43,23 @@ def rows(p):
     return [(len(g), *g, *([0] * (3 - len(g)))) for g in p.gates]
 
 
+# Which selector circuit every pipeline module builds (Dec 7 squeeze): "ip" = selector_ip.build_csa_selector_ip
+# (in-place adders, the production choice), "fresh" = build_csa_selector_fresh below (the C11-era circuit, kept to
+# reproduce the earlier results). Same flag map and registers either way; every result file records the builder.
+SELECTOR_BUILD = os.environ.get("ORACLE_COST_SELECTOR_BUILD", "ip")
+assert SELECTOR_BUILD in ("ip", "fresh"), SELECTOR_BUILD
+
+
 def build_csa_selector(word_width, y_bits, c, b):
+    """flag ^= [unsigned(uniform) < c*unsigned(value[:y_bits])]; every other wire restored (builder per
+    SELECTOR_BUILD)."""
+    if SELECTOR_BUILD == "fresh":
+        return build_csa_selector_fresh(word_width, y_bits, c, b)
+    from research.oracle_cost.selector_ip import build_csa_selector_ip
+    return build_csa_selector_ip(word_width, y_bits, c, b)
+
+
+def build_csa_selector_fresh(word_width, y_bits, c, b):
     """flag ^= [unsigned(uniform) < c*unsigned(value[:y_bits])]; every other wire restored."""
     if not (c >= 1 and b >= 1 and 1 <= y_bits <= word_width):
         raise ValueError("bad parameters")
@@ -173,20 +190,20 @@ def exhaustive(word_width, y_bits, c, b):
 
 def full_width(n_y=300, seed=2026120501):
     """Production circuit on edge and random cases, and flag-equal to the U2 selector where U2 is defined."""
-    p, regs = build_csa_selector(W, YB, COEF, B)
-    pu, ru = make_u2_selector(W, YB, COEF, B)
+    p, regs = build_csa_selector(W, YB, COEF_U2, B)
+    pu, ru = make_u2_selector(W, YB, COEF_U2, B)
     rng = random.Random(seed)
-    sup = ((1 << B) - 1) // COEF
+    sup = ((1 << B) - 1) // COEF_U2
     ys = [0, 1, 2, sup, sup - 1, sup // 2, (1 << YB) - 1, (1 << YB) - 2] + [rng.randrange(1 << YB) for _ in range(n_y)]
     cases = fails = same = compared = 0
     for y in ys:
-        sels = {0, 1, (1 << B) - 1, max(COEF * y - 1, 0) % (1 << B), (COEF * y) % (1 << B),
-                min(COEF * y + 1, (1 << B) - 1)} | {rng.randrange(1 << B) for _ in range(8)}
+        sels = {0, 1, (1 << B) - 1, max(COEF_U2 * y - 1, 0) % (1 << B), (COEF_U2 * y) % (1 << B),
+                min(COEF_U2 * y + 1, (1 << B) - 1)} | {rng.randrange(1 << B) for _ in range(8)}
         for sel in sels:
             cases += 1
-            if not check(p, regs, y, sel, COEF):
+            if not check(p, regs, y, sel, COEF_U2):
                 fails += 1
-            if COEF * y < 1 << B:  # U2's support premise
+            if COEF_U2 * y < 1 << B:  # U2's support premise
                 compared += 1
                 s0 = basis(ru["value"], y) | basis(ru["uniform"], sel)
                 same += ((pu.run(s0) >> ru["flag"]) & 1) == ((p.run(basis(regs["value"], y) | basis(regs["uniform"], sel)) >> regs["flag"]) & 1)

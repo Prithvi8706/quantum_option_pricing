@@ -52,11 +52,11 @@ from pathlib import Path
 
 import numpy as np
 
-from research.controlled_source_completion import ir
+from research.oracle_cost import csum_ext as ir  # reads csum, clip and allflags; ir.py stays pinned
 from research.controlled_source_completion.primitives import array_gates
 from research.journal_sprint.reversible_fixed_point import Program
 from research.limitation_program_20261001.constant_library import canonical
-from research.limitation_program_20261001.interval_bounds import bound_graph
+from research.oracle_cost.csum_ext import bound_graph  # reads csum, clip and allflags; interval_bounds.py stays pinned
 from research.limitation_program_20261001.prove_range_input import signed_interval_bits
 from research.oracle_cost import carry_save as CS
 from research.oracle_cost import copy_leaves as CL
@@ -70,7 +70,8 @@ TOPBIT = "oracle-cost-topbit-lt-v1"
 ALLFLAGS = "oracle-cost-allflags-v1"
 CLIP = "oracle-cost-clip-v1"
 OPTIONS = ("fold", "barrier", "topbit", "merge", "clip")
-SEL_C, SEL_B = 211, 53  # C11 U2 selector: flag = [sel_53 < 211 Y]
+from research.oracle_cost.payoff_cap import SELECTOR_COEF as SEL_C  # selector constant the fold rescales (cap)
+SEL_B = 53  # C11 U2 selector width: flag = [sel_53 < SEL_C Y]
 MIN_K = 4
 
 
@@ -629,7 +630,7 @@ def main(step_dir, out, options, cap=10_000_000, n_check=60, n_eval=12, max_rho=
         sel = (c, b)
         report["selector"] = dict(c=c, b=b, yb=yb, popcount=pc, rho=float(rho), rho_exact=[rho.numerator, rho.denominator],
                                   payoff_literal_error_dollars_upper=float(40 * rho),
-                                  old=dict(c=SEL_C, b=SEL_B, yb=46), env=f"{c},{b},{yb}")
+                                  old=dict(c=SEL_C, b=SEL_B, yb=46), builder=__import__("research.oracle_cost.step5_selector", fromlist=["x"]).SELECTOR_BUILD, env=f"{c},{b},{yb}")
         (out / "fold.json").write_text(json.dumps(report["selector"], indent=1) + "\n")
     ok, worst = equivalent(target, new_target, kept, options, info, sel, n_eval, 91)
     assert ok, "tail rewrite changed a value"
