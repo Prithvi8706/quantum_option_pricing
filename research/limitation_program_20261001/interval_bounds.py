@@ -132,10 +132,6 @@ def bound_graph(target):
                 refined = local_bin(current)
                 if refined is not None:
                     result, rule = [refined], "same-SSA bin-local residual"
-        elif op == "csum":  # oracle_cost.carry_save: out_j = sum of the listed arguments + constant_j
-            result = [safe((sum(arguments[i][0] for i in terms) + c, sum(arguments[i][1] for i in terms) + c))
-                      for terms, c in zip(params["terms"], params["constants"])]
-            rule = "signed endpoints with overflow fallback (multi-operand sum)"
         elif op == "cmul":
             coefficient = params["c"]
             values = [endpoint * coefficient >> fraction for endpoint in arguments[0]]
