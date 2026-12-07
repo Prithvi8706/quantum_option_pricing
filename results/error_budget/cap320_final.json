@@ -1,0 +1,149 @@
+{
+ "c_new": 320,
+ "cap": 25.6,
+ "selector_211": {
+  "c": 211,
+  "popcount": 5,
+  "n": 56,
+  "shifts": [
+   0,
+   1,
+   4,
+   6,
+   7
+  ],
+  "qubits": 1401,
+  "ccx": 690,
+  "ccx_mbu": 345,
+  "static_unproved": 0,
+  "lanes_ok": true,
+  "depth": {
+   "v4": 9,
+   "free": 9,
+   "multi": 28,
+   "tree": 34
+  }
+ },
+ "selector_new": {
+  "c": 320,
+  "popcount": 2,
+  "n": 57,
+  "shifts": [
+   6,
+   8
+  ],
+  "qubits": 701,
+  "ccx": 394,
+  "ccx_mbu": 197,
+  "static_unproved": 0,
+  "lanes_ok": true,
+  "depth": {
+   "v4": 7,
+   "free": 7,
+   "multi": 22,
+   "tree": 23
+  }
+ },
+ "exhaustive_small": [
+  {
+   "args": [
+    5,
+    3,
+    320,
+    9
+   ],
+   "cases": 4096,
+   "clip_cases": 3072,
+   "ok": true
+  },
+  {
+   "args": [
+    6,
+    4,
+    320,
+    10
+   ],
+   "cases": 16384,
+   "clip_cases": 12288,
+   "ok": true
+  },
+  {
+   "args": [
+    6,
+    5,
+    320,
+    11
+   ],
+   "cases": 65536,
+   "clip_cases": 51200,
+   "ok": true
+  },
+  {
+   "args": [
+    6,
+    5,
+    320,
+    12
+   ],
+   "cases": 131072,
+   "clip_cases": 77824,
+   "ok": true
+  },
+  {
+   "args": [
+    5,
+    4,
+    25,
+    6
+   ],
+   "cases": 1024,
+   "clip_cases": 832,
+   "ok": true
+  },
+  {
+   "args": [
+    6,
+    4,
+    37,
+    7
+   ],
+   "cases": 2048,
+   "clip_cases": 1536,
+   "ok": true
+  }
+ ],
+ "full_width": {
+  "cases": 4626,
+  "clip_cases": 2544,
+  "failures": 0,
+  "seed": 2026120702,
+  "clip_point_y": 28147497671065
+ },
+ "selector_checks_pass": true,
+ "iterate_delta_per_model": {
+  "v4": -4,
+  "free": -4,
+  "multi": -12,
+  "tree": -22
+ },
+ "depths_new": {
+  "free": 595,
+  "multi": 815,
+  "tree": 1388
+ },
+ "N_v4": 100924,
+ "N_new": 79944,
+ "M_new": {
+  "free": 5.42,
+  "multi": 7.399,
+  "tree": 12.554
+ },
+ "tail_ucb": 0.00022150958610091926,
+ "tail_mean": 0.00016139594377394102,
+ "tail_delta": 0.0001,
+ "bias_oracle": 0.00029015348537607025,
+ "bias_total": 0.0005116630714769896,
+ "bias_cap": 0.00055,
+ "spare_after": 3.833692852301047e-05,
+ "fits": true
+}
