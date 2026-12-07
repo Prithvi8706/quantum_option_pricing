@@ -1,0 +1,256 @@
+{
+ "batches": 19,
+ "cap": 10000000,
+ "critical_path_forward": 206,
+ "financial": {
+  "ccx": 15783694,
+  "toffoli_depth": 458
+ },
+ "financial_step5": {
+  "ccx": 31590004,
+  "toffoli_depth": 876
+ },
+ "iterate": {
+  "ccx": 15816278,
+  "t_count": 110713946,
+  "toffoli_depth": 516
+ },
+ "iterate_step5": {
+  "ccx": 31655172,
+  "toffoli_depth": 991
+ },
+ "leaves": "/home/claude/scratch/oracle/p300_mbu/leaves",
+ "library_totals": {
+  "ccx": 199916,
+  "ccx_mbu": 99848,
+  "mbu": 99488,
+  "mbu_direct": 81977,
+  "mbu_pool": 17511,
+  "noop_ccx": 580,
+  "pool_peak": 17494
+ },
+ "logical_qubits": 9994071,
+ "reflection": {
+  "depth": 30,
+  "depth_mbu": 15,
+  "lanes": [
+   {
+    "ok": true,
+    "ones": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "random": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "zeros": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    }
+   },
+   {
+    "ok": true,
+    "ones": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "random": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "zeros": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    }
+   }
+  ],
+  "static": {
+   "io_wires_differing": 0,
+   "mbu_proved": 30958,
+   "unproved_clean_wires": 0
+  },
+  "stats": {
+   "ccx": 61916,
+   "ccx_mbu": 30958,
+   "depth": 30,
+   "depth_mbu": 15,
+   "mbu": 30958,
+   "mbu_direct": 30958,
+   "mbu_pool": 0,
+   "noop_ccx": 0,
+   "pool_peak": 0,
+   "pool_qubits": 0
+  }
+ },
+ "schema": "oracle-cost-step6-mbu-v1",
+ "selector": {
+  "depth": 42,
+  "depth_mbu": 21,
+  "exhaustive_small": [
+   {
+    "args": [
+     6,
+     4,
+     3,
+     6
+    ],
+    "cases": 1024,
+    "ccx": 42,
+    "ccx_mbu": 21,
+    "ok": true
+   },
+   {
+    "args": [
+     6,
+     4,
+     13,
+     8
+    ],
+    "cases": 4096,
+    "ccx": 64,
+    "ccx_mbu": 32,
+    "ok": true
+   },
+   {
+    "args": [
+     7,
+     5,
+     11,
+     9
+    ],
+    "cases": 16384,
+    "ccx": 78,
+    "ccx_mbu": 39,
+    "ok": true
+   },
+   {
+    "args": [
+     5,
+     3,
+     211,
+     11
+    ],
+    "cases": 16384,
+    "ccx": 82,
+    "ccx_mbu": 41,
+    "ok": true
+   },
+   {
+    "args": [
+     6,
+     4,
+     5,
+     7
+    ],
+    "cases": 2048,
+    "ccx": 46,
+    "ccx_mbu": 23,
+    "ok": true
+   },
+   {
+    "args": [
+     5,
+     3,
+     1,
+     3
+    ],
+    "cases": 64,
+    "ccx": 22,
+    "ccx_mbu": 11,
+    "ok": true
+   },
+   {
+    "args": [
+     6,
+     5,
+     211,
+     6
+    ],
+    "cases": 2048,
+    "ccx": 114,
+    "ccx_mbu": 57,
+    "ok": true
+   }
+  ],
+  "lanes": [
+   {
+    "ok": true,
+    "ones": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "random": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "zeros": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    }
+   },
+   {
+    "ok": true,
+    "ones": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "random": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "zeros": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    }
+   }
+  ],
+  "static": {
+   "io_wires_differing": 0,
+   "mbu_proved": 813,
+   "unproved_clean_wires": 0
+  },
+  "stats": {
+   "ccx": 1626,
+   "ccx_mbu": 813,
+   "depth": 42,
+   "depth_mbu": 21,
+   "mbu": 813,
+   "mbu_direct": 738,
+   "mbu_pool": 75,
+   "noop_ccx": 0,
+   "pool_peak": 75,
+   "pool_qubits": 75
+  }
+ },
+ "step5": "/home/claude/scratch/oracle/p300",
+ "step5_logical_qubits": 9672505,
+ "supply_depth": 632.65112,
+ "window_m": 11.031762542085753,
+ "window_m_depth_only": 9.70695243248352,
+ "window_m_step5": 18.227073447328035
+}

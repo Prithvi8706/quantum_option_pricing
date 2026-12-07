@@ -1,0 +1,682 @@
+{
+ "n_calls": 82950,
+ "selector_ccx_mbu": 813,
+ "step7_overhead": 597280,
+ "t_c": 8.886479314695709,
+ "fused": true,
+ "formula": "iterate = financial + selector + 1 + reflection (one selector less than before); fused: + 1 for g = CCX(control, AF), the select batch already gone from financial",
+ "copy_redesign": "/home/claude/scratch/oracle/f300_cr",
+ "batch_overlap": "/home/claude/scratch/oracle/f300_bo.json",
+ "schedules": {
+  "wmulti_s0": {
+   "serial": {
+    "free": {
+     "financial": 361,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 405,
+     "iterate": 392,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.9294269759064515
+    },
+    "multi": {
+     "financial": 499,
+     "selector": 16,
+     "reflection": 15,
+     "iterate_before": 547,
+     "iterate": 532,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 532,
+     "binds": "depth",
+     "m": 5.0331158624355075,
+     "m_before": 5.173131942588012
+    },
+    "tree": {
+     "financial": 802,
+     "selector": 22,
+     "reflection": 15,
+     "iterate_before": 862,
+     "iterate": 841,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 841,
+     "binds": "depth",
+     "m": 7.917447113577082,
+     "m_before": 8.113469625790588
+    },
+    "v4": {
+     "financial": 361,
+     "selector": 21,
+     "reflection": 15,
+     "iterate_before": 419,
+     "iterate": 399,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.978328058619981
+    }
+   }
+  },
+  "wmulti_s2": {
+   "serial": {
+    "free": {
+     "financial": 361,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 405,
+     "iterate": 392,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.9294269759064515
+    },
+    "multi": {
+     "financial": 499,
+     "selector": 16,
+     "reflection": 15,
+     "iterate_before": 547,
+     "iterate": 532,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 532,
+     "binds": "depth",
+     "m": 5.0331158624355075,
+     "m_before": 5.173131942588012
+    },
+    "tree": {
+     "financial": 802,
+     "selector": 22,
+     "reflection": 15,
+     "iterate_before": 862,
+     "iterate": 841,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 841,
+     "binds": "depth",
+     "m": 7.917447113577082,
+     "m_before": 8.113469625790588
+    },
+    "v4": {
+     "financial": 361,
+     "selector": 21,
+     "reflection": 15,
+     "iterate_before": 419,
+     "iterate": 399,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.978328058619981
+    }
+   }
+  },
+  "wtree_s0": {
+   "serial": {
+    "free": {
+     "financial": 361,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 405,
+     "iterate": 392,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.9294269759064515
+    },
+    "multi": {
+     "financial": 499,
+     "selector": 16,
+     "reflection": 15,
+     "iterate_before": 547,
+     "iterate": 532,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 532,
+     "binds": "depth",
+     "m": 5.0331158624355075,
+     "m_before": 5.173131942588012
+    },
+    "tree": {
+     "financial": 788,
+     "selector": 22,
+     "reflection": 15,
+     "iterate_before": 848,
+     "iterate": 827,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 827,
+     "binds": "depth",
+     "m": 7.78676543876808,
+     "m_before": 7.982787950981585
+    },
+    "v4": {
+     "financial": 361,
+     "selector": 21,
+     "reflection": 15,
+     "iterate_before": 419,
+     "iterate": 399,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.978328058619981
+    }
+   },
+   "both": {
+    "free": {
+     "financial": 361,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 405,
+     "iterate": 392,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.9294269759064515
+    },
+    "multi": {
+     "financial": 491,
+     "selector": 16,
+     "reflection": 15,
+     "iterate_before": 539,
+     "iterate": 524,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 524,
+     "binds": "depth",
+     "m": 4.958440619687506,
+     "m_before": 5.0984566998400105
+    },
+    "tree": {
+     "financial": 756,
+     "selector": 22,
+     "reflection": 15,
+     "iterate_before": 816,
+     "iterate": 795,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 795,
+     "binds": "depth",
+     "m": 7.488064467776073,
+     "m_before": 7.684086979989577
+    },
+    "v4": {
+     "financial": 361,
+     "selector": 21,
+     "reflection": 15,
+     "iterate_before": 419,
+     "iterate": 399,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.978328058619981
+    }
+   },
+   "consts": {
+    "free": {
+     "financial": 361,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 405,
+     "iterate": 392,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.9294269759064515
+    },
+    "multi": {
+     "financial": 495,
+     "selector": 16,
+     "reflection": 15,
+     "iterate_before": 543,
+     "iterate": 528,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 528,
+     "binds": "depth",
+     "m": 4.995778241061507,
+     "m_before": 5.135794321214011
+    },
+    "tree": {
+     "financial": 764,
+     "selector": 22,
+     "reflection": 15,
+     "iterate_before": 824,
+     "iterate": 803,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 803,
+     "binds": "depth",
+     "m": 7.562739710524075,
+     "m_before": 7.7587622227375785
+    },
+    "v4": {
+     "financial": 361,
+     "selector": 21,
+     "reflection": 15,
+     "iterate_before": 419,
+     "iterate": 399,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.978328058619981
+    }
+   },
+   "overlap": {
+    "free": {
+     "financial": 361,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 405,
+     "iterate": 392,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.9294269759064515
+    },
+    "multi": {
+     "financial": 493,
+     "selector": 16,
+     "reflection": 15,
+     "iterate_before": 541,
+     "iterate": 526,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 526,
+     "binds": "depth",
+     "m": 4.977109430374507,
+     "m_before": 5.117125510527011
+    },
+    "tree": {
+     "financial": 768,
+     "selector": 22,
+     "reflection": 15,
+     "iterate_before": 828,
+     "iterate": 807,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 807,
+     "binds": "depth",
+     "m": 7.600077331898076,
+     "m_before": 7.79609984411158
+    },
+    "v4": {
+     "financial": 361,
+     "selector": 21,
+     "reflection": 15,
+     "iterate_before": 419,
+     "iterate": 399,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.978328058619981
+    }
+   }
+  },
+  "wtree_s2": {
+   "serial": {
+    "free": {
+     "financial": 361,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 405,
+     "iterate": 392,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.9294269759064515
+    },
+    "multi": {
+     "financial": 499,
+     "selector": 16,
+     "reflection": 15,
+     "iterate_before": 547,
+     "iterate": 532,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 532,
+     "binds": "depth",
+     "m": 5.0331158624355075,
+     "m_before": 5.173131942588012
+    },
+    "tree": {
+     "financial": 788,
+     "selector": 22,
+     "reflection": 15,
+     "iterate_before": 848,
+     "iterate": 827,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 827,
+     "binds": "depth",
+     "m": 7.78676543876808,
+     "m_before": 7.982787950981585
+    },
+    "v4": {
+     "financial": 361,
+     "selector": 21,
+     "reflection": 15,
+     "iterate_before": 419,
+     "iterate": 399,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.978328058619981
+    }
+   }
+  },
+  "wv4_s0": {
+   "serial": {
+    "free": {
+     "financial": 361,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 405,
+     "iterate": 392,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.9294269759064515
+    },
+    "multi": {
+     "financial": 499,
+     "selector": 16,
+     "reflection": 15,
+     "iterate_before": 547,
+     "iterate": 532,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 532,
+     "binds": "depth",
+     "m": 5.0331158624355075,
+     "m_before": 5.173131942588012
+    },
+    "tree": {
+     "financial": 802,
+     "selector": 22,
+     "reflection": 15,
+     "iterate_before": 862,
+     "iterate": 841,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 841,
+     "binds": "depth",
+     "m": 7.917447113577082,
+     "m_before": 8.113469625790588
+    },
+    "v4": {
+     "financial": 361,
+     "selector": 21,
+     "reflection": 15,
+     "iterate_before": 419,
+     "iterate": 399,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.978328058619981
+    }
+   },
+   "both": {
+    "free": {
+     "financial": 361,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 405,
+     "iterate": 392,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.9294269759064515
+    },
+    "multi": {
+     "financial": 489,
+     "selector": 16,
+     "reflection": 15,
+     "iterate_before": 537,
+     "iterate": 522,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 522,
+     "binds": "depth",
+     "m": 4.939771809000506,
+     "m_before": 5.0797878891530095
+    },
+    "tree": {
+     "financial": 766,
+     "selector": 22,
+     "reflection": 15,
+     "iterate_before": 826,
+     "iterate": 805,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 805,
+     "binds": "depth",
+     "m": 7.581408521211074,
+     "m_before": 7.7774310334245795
+    },
+    "v4": {
+     "financial": 361,
+     "selector": 21,
+     "reflection": 15,
+     "iterate_before": 419,
+     "iterate": 399,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.978328058619981
+    }
+   },
+   "consts": {
+    "free": {
+     "financial": 361,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 405,
+     "iterate": 392,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.9294269759064515
+    },
+    "multi": {
+     "financial": 495,
+     "selector": 16,
+     "reflection": 15,
+     "iterate_before": 543,
+     "iterate": 528,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 528,
+     "binds": "depth",
+     "m": 4.995778241061507,
+     "m_before": 5.135794321214011
+    },
+    "tree": {
+     "financial": 778,
+     "selector": 22,
+     "reflection": 15,
+     "iterate_before": 838,
+     "iterate": 817,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 817,
+     "binds": "depth",
+     "m": 7.693421385333077,
+     "m_before": 7.889443897546583
+    },
+    "v4": {
+     "financial": 361,
+     "selector": 21,
+     "reflection": 15,
+     "iterate_before": 419,
+     "iterate": 399,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.978328058619981
+    }
+   },
+   "overlap": {
+    "free": {
+     "financial": 361,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 405,
+     "iterate": 392,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.9294269759064515
+    },
+    "multi": {
+     "financial": 491,
+     "selector": 16,
+     "reflection": 15,
+     "iterate_before": 539,
+     "iterate": 524,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 524,
+     "binds": "depth",
+     "m": 4.958440619687506,
+     "m_before": 5.0984566998400105
+    },
+    "tree": {
+     "financial": 778,
+     "selector": 22,
+     "reflection": 15,
+     "iterate_before": 838,
+     "iterate": 817,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 817,
+     "binds": "depth",
+     "m": 7.693421385333077,
+     "m_before": 7.889443897546583
+    },
+    "v4": {
+     "financial": 361,
+     "selector": 21,
+     "reflection": 15,
+     "iterate_before": 419,
+     "iterate": 399,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.978328058619981
+    }
+   }
+  },
+  "wv4_s2": {
+   "serial": {
+    "free": {
+     "financial": 361,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 405,
+     "iterate": 392,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.9294269759064515
+    },
+    "multi": {
+     "financial": 499,
+     "selector": 16,
+     "reflection": 15,
+     "iterate_before": 547,
+     "iterate": 532,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 532,
+     "binds": "depth",
+     "m": 5.0331158624355075,
+     "m_before": 5.173131942588012
+    },
+    "tree": {
+     "financial": 802,
+     "selector": 22,
+     "reflection": 15,
+     "iterate_before": 862,
+     "iterate": 841,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 841,
+     "binds": "depth",
+     "m": 7.917447113577082,
+     "m_before": 8.113469625790588
+    },
+    "v4": {
+     "financial": 361,
+     "selector": 21,
+     "reflection": 15,
+     "iterate_before": 419,
+     "iterate": 399,
+     "supply_depth": 413.72875999999997,
+     "d_eff": 413.72875999999997,
+     "binds": "supply",
+     "m": 3.9291241677971085,
+     "m_before": 3.978328058619981
+    }
+   }
+  }
+ },
+ "best": {
+  "free": {
+   "schedule": "wmulti_s0",
+   "variant": "serial",
+   "financial": 361,
+   "selector": 14,
+   "reflection": 15,
+   "iterate_before": 405,
+   "iterate": 392,
+   "supply_depth": 413.72875999999997,
+   "d_eff": 413.72875999999997,
+   "binds": "supply",
+   "m": 3.9291241677971085,
+   "m_before": 3.9294269759064515
+  },
+  "multi": {
+   "schedule": "wv4_s0",
+   "variant": "both",
+   "financial": 489,
+   "selector": 16,
+   "reflection": 15,
+   "iterate_before": 537,
+   "iterate": 522,
+   "supply_depth": 413.72875999999997,
+   "d_eff": 522,
+   "binds": "depth",
+   "m": 4.939771809000506,
+   "m_before": 5.0797878891530095
+  },
+  "tree": {
+   "schedule": "wtree_s0",
+   "variant": "both",
+   "financial": 756,
+   "selector": 22,
+   "reflection": 15,
+   "iterate_before": 816,
+   "iterate": 795,
+   "supply_depth": 413.72875999999997,
+   "d_eff": 795,
+   "binds": "depth",
+   "m": 7.488064467776073,
+   "m_before": 7.684086979989577
+  },
+  "v4": {
+   "schedule": "wmulti_s0",
+   "variant": "serial",
+   "financial": 361,
+   "selector": 21,
+   "reflection": 15,
+   "iterate_before": 419,
+   "iterate": 399,
+   "supply_depth": 413.72875999999997,
+   "d_eff": 413.72875999999997,
+   "binds": "supply",
+   "m": 3.9291241677971085,
+   "m_before": 3.978328058619981
+  }
+ }
+}

@@ -1,0 +1,306 @@
+{
+ "schema": "oracle-cost-m-lock-v1",
+ "build": "f300: head 77d0b0e4 + review fixes + five tail cuts (fold, barrier, topbit, merge, clip) + fuse; $27.31 cap (c = 300, N = 82,950); light in-place selector 183459/2^71 (yb 62); phase oracle",
+ "n_calls": 82950,
+ "t_c_seconds": 8.886479314695709,
+ "M_fixed_models": {
+  "headline": {
+   "free": {
+    "schedule": "wtree_s0",
+    "variant": "serial",
+    "iterate": 392,
+    "m": 3.9291
+   },
+   "multi": {
+    "schedule": "wv4_s0",
+    "variant": "both",
+    "iterate": 524,
+    "m": 4.9584
+   },
+   "tree": {
+    "schedule": "wtree_s0",
+    "variant": "both",
+    "iterate": 822,
+    "m": 7.7401
+   },
+   "multi_all": {
+    "schedule": "wv4_s0",
+    "variant": "both",
+    "iterate": 11799,
+    "m": 110.2039
+   },
+   "tree_all": {
+    "schedule": "wtree_s0",
+    "variant": "both",
+    "iterate": 92360,
+    "m": 862.1929
+   }
+  },
+  "rebuilt_gates_only": {
+   "free": {
+    "schedule": "wtree_s0",
+    "variant": "serial",
+    "iterate": 392,
+    "m": 3.9291
+   },
+   "multi": {
+    "schedule": "wtree_s0",
+    "variant": "serial",
+    "iterate": 534,
+    "m": 5.0518
+   },
+   "tree": {
+    "schedule": "wtree_s0",
+    "variant": "serial",
+    "iterate": 854,
+    "m": 8.0388
+   },
+   "multi_all": {
+    "schedule": "wtree_s0",
+    "variant": "serial",
+    "iterate": 11809,
+    "m": 110.2972
+   },
+   "tree_all": {
+    "schedule": "wtree_s0",
+    "variant": "serial",
+    "iterate": 92392,
+    "m": 862.4916
+   }
+  },
+  "label": "computed from measured depths (price_fixed leaf depths, copies and erases charged)"
+ },
+ "M_copy_redesign_models": {
+  "free": {
+   "schedule": "wmulti_s0",
+   "variant": "serial",
+   "iterate": 392,
+   "m": 3.9291
+  },
+  "multi": {
+   "schedule": "wv4_s0",
+   "variant": "both",
+   "iterate": 522,
+   "m": 4.9398
+  },
+  "tree": {
+   "schedule": "wtree_s0",
+   "variant": "both",
+   "iterate": 795,
+   "m": 7.4881
+  }
+ },
+ "M_no_fuse_copy_redesign_models": {
+  "free": {
+   "schedule": "wmulti_s0",
+   "variant": "serial",
+   "iterate": 395,
+   "m": 3.9292
+  },
+  "multi": {
+   "schedule": "wv4_s0",
+   "variant": "both",
+   "iterate": 529,
+   "m": 5.0051
+  },
+  "tree": {
+   "schedule": "wtree_s0",
+   "variant": "both",
+   "iterate": 826,
+   "m": 7.7774
+  }
+ },
+ "head_fixed_models": {
+  "free": {
+   "schedule": "wmulti_all_s0",
+   "iterate": 595,
+   "m": 6.8246
+  },
+  "multi": {
+   "schedule": "wmulti_all_s0",
+   "iterate": 825,
+   "m": 9.4368
+  },
+  "tree": {
+   "schedule": "wmulti_s0",
+   "iterate": 1441,
+   "m": 16.4327
+  },
+  "multi_all": {
+   "schedule": "wmulti_all_s0",
+   "iterate": 12694,
+   "m": 144.2333
+  },
+  "tree_all": {
+   "schedule": "wtree_all_s0",
+   "iterate": 93767,
+   "m": 1064.9817
+  }
+ },
+ "head_copy_redesign_models": {
+  "free": 6.87,
+  "multi": 9.459,
+  "tree": 16.081
+ },
+ "bias": {
+  "terms": {
+   "lever": 0.00029015348537607025,
+   "fold": 9.518101498802521e-07,
+   "tail": 5.208246679587651e-05
+  },
+  "total": 0.000343187762321827,
+  "target": 0.00055,
+  "headroom": 0.00020681223767817305,
+  "meets": true
+ },
+ "replay8": {
+  "f300_wv4_s0": {
+   "all_ok": true,
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "f300_wtree_s0": {
+   "all_ok": true,
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "p300_wv4_s0": {
+   "all_ok": true,
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  }
+ },
+ "selector": {
+  "c": 183459,
+  "b": 71,
+  "yb": 62,
+  "builder": "ip",
+  "depth": {
+   "v4": 21,
+   "free": 14,
+   "multi": 16,
+   "tree": 22,
+   "multi_all": 92,
+   "tree_all": 110
+  },
+  "ccx_mbu": 813,
+  "sha256": "4ef3d87488a8baac92ec169661c76a3fea4903e1f473b09e6c8c275335ad6e24"
+ },
+ "sha256": {
+  "results/oracle_cost/m_lock/bias_lock.json": "527cfed90362ef5fba2f3bc8940821002aee044d06e6460ba3bfb0ea0516a68a",
+  "results/oracle_cost/m_lock/bias_lock_lever.json": "1a9106d64fcdc95ebdafd5548e68f4f3bbca55eef436f2070032b360c6c4f519",
+  "results/oracle_cost/m_lock/cuts_repro_phase_oracle_price.json": "87f6e24d610b8789b4694f0b3d33421884a99af8cf21269d2d6f768e07a77211",
+  "results/oracle_cost/m_lock/f300/batch_overlap.json": "d45d73cbfc17e863d17bb78ebf4ecbfde58a9620e45906a1b22340bfee431471",
+  "results/oracle_cost/m_lock/f300/copy_redesign.json": "1af169b1fda0a85dc43a87d330b23a8de105e2b01a1a86ec520faf28d00dfec5",
+  "results/oracle_cost/m_lock/f300/fold.json": "cb5a41c4ed00def8b5f790cf0deb11a9fcdc84394b035af42dfe565178d81c41",
+  "results/oracle_cost/m_lock/f300/lock_m.json": "9007cbe9cd77b084a541b472017bf3e09f8b4c08a536f8b4e3333bb97b3f665f",
+  "results/oracle_cost/m_lock/f300/phase_oracle_price.json": "4555bc529c18c505ce0bd171a5532965dbfbe3f4c3d4715ecd0c28df492c7d67",
+  "results/oracle_cost/m_lock/f300/price_fixed.json": "b31d84a3bf7b9a9ec1639dc41d629300bd344c56d90215f5fdda5223e4a3bfcf",
+  "results/oracle_cost/m_lock/f300/replacements.json": "4f353cc7d466c83f24a39d91f9ed82bf18c2544ea6836422bac9c38be5ddfa98",
+  "results/oracle_cost/m_lock/f300/replay8_wtree_s0.json": "da99ef420dff02fa76f491729ad9f6f655924103edb9565f2b839f3eca7932d1",
+  "results/oracle_cost/m_lock/f300/replay8_wv4_s0.json": "20ab3b11353763f40acd22492d0173b613c8a56b328bccbd05729c79255bc9d1",
+  "results/oracle_cost/m_lock/f300/step5_assign.json": "09d6ef4864de7964668cd1ee59f85c2b1e60337ff380e1e414865f96e6814dea",
+  "results/oracle_cost/m_lock/f300/step6_assemble.json": "a8a6e53221541df028aec6ae4a48866266cd7026d3003b898465b6184f7a05d1",
+  "results/oracle_cost/m_lock/f300/tail_checks.json": "d89d1d4ef195803d411dbe03a3501f02211b743c0f6424bd652085dff917185f",
+  "results/oracle_cost/m_lock/f300/tail_cuts.json": "f92a32bad0f7d52e6b72b6fc7915de1f79097272e6f8e36ce7eafb8c46671499",
+  "results/oracle_cost/m_lock/f300/unlookup.json": "1ad177434a29fdc67ad8db66347da6a14aaf8df7c9f942ff9157285d970607d6",
+  "results/oracle_cost/m_lock/head_fixed/price_fixed.json": "d0e0eb2d34ee9ab583fa898b8c7ff35a5d62a8a2f0fe78512464d7c7621ebf40",
+  "results/oracle_cost/m_lock/p300/batch_overlap.json": "84ff730d3491639c8b3cc8a7a075d94cc2a2d07f21d6c53c751cd39aa0dcb16f",
+  "results/oracle_cost/m_lock/p300/copy_redesign.json": "a6c4ce66e624a50519947984096747f32f6d80eef831f7bdad165aba39a097ea",
+  "results/oracle_cost/m_lock/p300/fold.json": "cb5a41c4ed00def8b5f790cf0deb11a9fcdc84394b035af42dfe565178d81c41",
+  "results/oracle_cost/m_lock/p300/phase_oracle_price.json": "8d510adcb3caa38ee39f7ee1d2aec0f3a1c4549fcdf4606a65d148beaba38582",
+  "results/oracle_cost/m_lock/p300/replacements.json": "4f353cc7d466c83f24a39d91f9ed82bf18c2544ea6836422bac9c38be5ddfa98",
+  "results/oracle_cost/m_lock/p300/replay8_wv4_s0.json": "af43e40042ace2613eef1ddaca52325b82560edd1a4856cfdcc71cb7436861c9",
+  "results/oracle_cost/m_lock/p300/step5_assign.json": "e779c02920db2fade54e1d6210830d2c0aa155f82ec5df4686b01347fac60c19",
+  "results/oracle_cost/m_lock/p300/step6_assemble.json": "13b4d5b9e26a4582f71a66be156980e8abdcb23dafe91b5306bcf2ec15db4a71",
+  "results/oracle_cost/m_lock/p300/tail_checks.json": "d89d1d4ef195803d411dbe03a3501f02211b743c0f6424bd652085dff917185f",
+  "results/oracle_cost/m_lock/p300/tail_cuts.json": "fad44ff04d940076d0fd6af690dfb5ed51d8466641a0e45a9ef5fae12598cb6e",
+  "results/oracle_cost/m_lock/p300/unlookup.json": "7fb7e0258e929c4695214a9b0000c6ebbebf99c3d6c313113b505c31b2c23cb7",
+  "results/oracle_cost/m_lock/phase_check.jsonl": "2558ea54a1be5ea7402e84864e2955b37559b8c151c415e7a460323fc435892a",
+  "results/oracle_cost/m_lock/step4_splice.json": "64eb43a5bea5fb85aa6d938c299f8b8d334a725eca7e3690ffbaaa717c4fc7e0",
+  "results/oracle_cost/m_lock/uncommitted_inputs_sha256.json": "c70bac5307bf8eedbc55d714e4912bcc2683c91d25209b82eb6b6af7a6f53d9d",
+  "research/oracle_cost/alias_law.py": "b651aab4a27bcb0b1159689068ab7608eb28a7fa258e6964d4081724bc927776",
+  "research/oracle_cost/alias_leaf.py": "2ab3ec8b25830a3399a1f72593ce1dc18a4dfaf90a4edf9fb0ffebab5ffc701b",
+  "research/oracle_cost/base2_exp.py": "faf4104008478ca885979abfa3ca580aebead37183ef0b9055f3044e8f83c04e",
+  "research/oracle_cost/batch_overlap.py": "c5bf3f765b8d1a1c42a8877a26dcf961609f72c66ad20306ee74c46cf189d074",
+  "research/oracle_cost/bias_lock.py": "45ddc967a75dec089f01acfd53cc94b5a75cb6f23308b316f59ca6a4f8b91044",
+  "research/oracle_cost/bias_scan.py": "a8a40248b9074268051387ceb461810990080c31388bbcc3a87d7c58de503b33",
+  "research/oracle_cost/carry_save.py": "4cd42ab686062e8ab37165d08c6c8eec2e7e58e35a22a4b52e747b8e757f6a78",
+  "research/oracle_cost/check_alias_leaf.py": "91759264d5e522f4f8c985b8651eb0f9affcd63ee12554ce0c73551cdce968b4",
+  "research/oracle_cost/check_lowdepth.py": "b3a60b8d51e8f9425e90a8ffdf36861e1536f3d5a0b3ad4b1447699d0ce2362e",
+  "research/oracle_cost/clifford_charged.py": "bc5198d42b76a9dab029d586407e9035fcd43fb16a6a37da8e30fa0db3b01af2",
+  "research/oracle_cost/copy_charged.py": "199f33352f125e5a2d6b1c19da45d8cf63c85e1b9f02306607c42d4f75d6a2a0",
+  "research/oracle_cost/copy_leaves.py": "9c72eaa2fbdb6e5915e9bb694d1a714a9e53f9b0fba2a17020bb412aa8121bbf",
+  "research/oracle_cost/copy_redesign.py": "4fe5f8e76f38c011ece932a26541c104fdbfbdd4cc7664f0ca908e72404182f5",
+  "research/oracle_cost/csum_ext.py": "0b71c1ccaf108e9d6605ba0da5671972266d250ad075b6d6187fdb445ced2af1",
+  "research/oracle_cost/ledger.py": "59977bcbc1bd426d23344136993dfec7514bc4823b1fc9daf063a60a5de06eb0",
+  "research/oracle_cost/ledger_step7.py": "5c2d3e40b9c5f649f89318640d09812897f4855e87089c7b7c62f09491af427c",
+  "research/oracle_cost/lever2_fourier.py": "64d9ca7e148080bf5248380d88c08772bb0afb159e07e03fa7ff16948694797b",
+  "research/oracle_cost/lever2_payoff.py": "a7c0af5cf23f324ad22bba7473f504b3a3469b03a2efbe2d6d26c1742f62584d",
+  "research/oracle_cost/lever3_zx/and4.py": "7497c56a5d3cd204ece3f99d40fe7060905efb31c57214f17bcea185fa5fec1b",
+  "research/oracle_cost/lever3_zx/zx_account.py": "d0d30661cf7e43e701a54bc53206b025ad8b1a7db782f3ca293f1c1041b41f42",
+  "research/oracle_cost/lever3_zx/zx_leaf.py": "c653d466df30aff32b78ebdb17c7794ebad42a57637cd8c2ea808d98c5ad052e",
+  "research/oracle_cost/lever3_zx/zx_window.py": "07844c1ac68942d44ec891920fce4458b7547aedbceb8bf0d9601f5cfc6c94a8",
+  "research/oracle_cost/lever4_chebae.py": "6cde9be85ac1602ab60a8378dd3e43184c357c08ea54c3acb44dc6000f00462e",
+  "research/oracle_cost/lever5_census.py": "253d015c367b8945d5c3c35c60586d5e4ba92df356d3f8153d371faf17f9892b",
+  "research/oracle_cost/lever_bias.py": "f98ed1602aa73b98c32c1f9ad84417d472e590d72f09a3fc4019f5bd425b673e",
+  "research/oracle_cost/lever_replay.py": "6ebcead6642ae8bdcaadc620e5f860c05d0bbdb92daf8b4c70d9e3b466ec28a2",
+  "research/oracle_cost/loader_fold.py": "e7a17fb77c3850a4060308fd7e6060e10f8be6babca199b127321ddee484a015",
+  "research/oracle_cost/lock_m.py": "a12d6b8143443377039b8834ba43110011ca9a5b5d3178bd7ef8117d3e7b8c4c",
+  "research/oracle_cost/lowdepth_leaves.py": "afce1d8098cfab72400dbf7dd29e0145ea9df5bb3a5e99d6e6d67e4287364e13",
+  "research/oracle_cost/narrow_exp.py": "e2a253cd51019743a62a1f58aa82c1ce3d75b35b3f795e662b58d5d9cdf1bf51",
+  "research/oracle_cost/payoff_cap.py": "9ed713c209142ffcc87b7f307816c7d634aaefec98a9b014ed7194ec5fd61d9d",
+  "research/oracle_cost/phase_oracle.py": "33cf25d74408e1880fa3b71749d84c0a8a511eb372ab0cda8a41df82910d3347",
+  "research/oracle_cost/practice_ci.py": "f23942d5205e1142ba0ffa5e7fbf91abfeb0d070c1b885b023280bcb364d53fa",
+  "research/oracle_cost/prefix_sqrt.py": "16dd71e9e603e67130e99daead3e2a1fb21aaf81ec9059a19e927c5ae37b8534",
+  "research/oracle_cost/price_fixed.py": "6d03e7b3f4882876dc3acdf8dc7bf8fea3923394c427f40012a909141e1c074f",
+  "research/oracle_cost/selector_ip.py": "3a7b8a55e409989d755a8511c1f680602335d4987e6f060bb597869598a227b7",
+  "research/oracle_cost/step2_integrate.py": "3abf0bfaf6597cde0cb55a5f715760b4de5b81494e78315608ee1f2d7b068294",
+  "research/oracle_cost/step2_leaves.py": "285d6184cdb20aefe25649ea3394b4ffedd3f515ddbba53d5d067eba84cf4d76",
+  "research/oracle_cost/step2_reflection.py": "8e02ab6a31a3a99b588f0ed65b250c74ece092e5d1055523e634913f018df765",
+  "research/oracle_cost/step2_replay.py": "28076477ff5ac0428fa9da85094a7822997014cfebe33e3e0441ef5880bab95d",
+  "research/oracle_cost/step2_sqrt_integrate.py": "41ea9266a849a6585f369cab4308cd885d3b71caaa054d1c07ef2fda07daf8a9",
+  "research/oracle_cost/step2_swap.py": "ed78379628e40debedbca6a13d4b555ad5da561a14ddbb5887a333f4b2e098be",
+  "research/oracle_cost/step3_replay.py": "171538e7b37f34c6d1696f00866c99023aab619cf1064471b7ab2e4fbd4dd618",
+  "research/oracle_cost/step3_splice.py": "9776a68686bb782bb0f94aafaf1c2af62c3dc14a45ca352f9e00b140519e52c3",
+  "research/oracle_cost/step4_exp_splice.py": "963ec919163da9c9f4eeddfe8e3551c5810c05915575a589e24a92aecba5fa47",
+  "research/oracle_cost/step4_lookup_exp.py": "6f8c632a2a3d22a0561a2a855013ae34de77856b77588ceef899595be3be3ced",
+  "research/oracle_cost/step4_narrow.py": "5af8befacee8a9494719543339356d93487b533255d76cc62616e29ac767b7ef",
+  "research/oracle_cost/step4_replay.py": "dcd4248476d9745f2937a7f71a76b1ffe4d9d74fb1690247a94d47f9b1ac9f77",
+  "research/oracle_cost/step5_assign.py": "c0997ee2658f836bf56750aa50972d809a7578d7a38585830bd243757ff6a20f",
+  "research/oracle_cost/step5_fanout.py": "946f6b65b0ed6a1214e52ce98f7a91b63da95a3d917c855a9c0954dd19145420",
+  "research/oracle_cost/step5_replay.py": "c408d0f7a496c66fb4318ed9b419b827d3a875797e7351256507c3d420e085b1",
+  "research/oracle_cost/step5_schedule.py": "3f15a11c106aacc38badc2c71704f340d32d51ac66af4f64b49904b8cf1bae3b",
+  "research/oracle_cost/step5_selector.py": "88adacccf418ab7a9ca987db5ea796d88f43c19e571cf280822bb46907574c45",
+  "research/oracle_cost/step6_assemble.py": "985ab9096d58ddc4832842f631262c0344770d3ff3e73a5c6a10fcb706e0cc31",
+  "research/oracle_cost/step6_mbu.py": "009f31f6778cb7f9599834e984544f368ac8501e03f40d730b1236ddc6269376",
+  "research/oracle_cost/step6_replay.py": "00854943920977de2a82cae743bad94c098a4ec0fa29aad768cbe7581c62d9ad",
+  "research/oracle_cost/step7_window.py": "04089a10ad6c904759881a088e1d69513cbdbb886531c29cb5daa501b28bb0f2",
+  "research/oracle_cost/tail_cuts.py": "e7d338021039ece760e511e142082eea0c666961ef03cab85fcd29f26913f359",
+  "research/oracle_cost/unlookup.py": "a180a72db60e800a38697d22867fc6f5455aeb1cba74c1219df3c6f6723dc498"
+ }
+}
