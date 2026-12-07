@@ -4,7 +4,8 @@ Starts from a step 4 narrow-word directory. lt calls always take the fan-out lea
 lower depth). add/sub calls take it per --mode:
   all       every narrow add/sub call;
   critical  only calls within `margin` layers of the forward critical path, re-checked after each pass until stable,
-            so the extra Toffolis (T supply) go only where they shorten the iterate.
+            so the extra Toffolis (T supply) go only where they shorten the iterate;
+  none      no fan-out leaf at all, lt included (cut 3 removed: cuts 1 and 2 only, every narrow leaf stays Brent-Kung).
 Validation: the step 4 narrow validator, accepting either lowering of the same narrow spec (same contract, proved on
 bound_graph before storage), so step4_replay replays the result unchanged.
 Run: python -m research.oracle_cost.step5_assign <step4_narrow_dir> <step5_selector_dir> <out_dir> <mode> [cap] [margin]
@@ -86,7 +87,7 @@ def chain(calls, dep):
 def main(step_dir, selector_dir, out, mode, cap=10_000_000, margin=0, n_check=300):
     sys.set_int_max_str_digits(0)
     step_dir, out, cap, margin = Path(step_dir).resolve(), Path(out).resolve(), int(cap), int(margin)
-    assert mode in ("all", "critical")
+    assert mode in ("all", "critical", "none")
     out.mkdir(parents=True, exist_ok=False)
     target = json.loads((step_dir / "target.json").read_text())
     source = json.loads((step_dir / "source.json").read_text())
@@ -128,6 +129,8 @@ def main(step_dir, selector_dir, out, mode, cap=10_000_000, margin=0, n_check=30
     chosen, passes = set(), 0
     if mode == "all":
         chosen = set(candidates)
+    elif mode == "none":
+        chosen = set()
     else:
         chosen = {i for i in candidates if nodes[i]["op"] == "lt"}
         while True:
