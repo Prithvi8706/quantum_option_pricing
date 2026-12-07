@@ -166,11 +166,17 @@ def narrow_validators(mapping, leaf_dir):
             bounds, _ = bound_graph(target)
             nodes = [n for n in target["nodes"] if n["op"] != "input"]
             narrow = {k for k, e in metadata.items() if is_narrow_entry(e)}
+            from research.oracle_cost import carry_save as CS  # carry-save sums carry their own width promise
+            csum = {k for k, e in metadata.items() if CS.is_csum_entry(e)}
             proved = 0
             for node, call in zip(nodes, source["forward_calls"]):
                 if call["leaf"] in narrow:
                     validate_narrow(node, metadata[call["leaf"]], bounds)
                     proved += 1
+                elif call["leaf"] in csum:
+                    CS.validate_csum(node, metadata[call["leaf"]], bounds)
+                    proved += 1
+            narrow |= csum
             stripped = {k: ({x: y for x, y in e.items() if x != "input_contract"} if k in narrow else e)
                         for k, e in metadata.items()}
             res = original(target, source, stripped)

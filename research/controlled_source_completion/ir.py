@@ -108,6 +108,7 @@ def evaluate(data,inputs,trace=False):
         if op=='input':result=[int(inputs[p['name']])]
         elif op=='const':result=[p['value']]
         elif op=='add':result=[v[0]+v[1]]
+        elif op=='csum':result=[sum(v[i] for i in terms)+c for terms,c in zip(p['terms'],p['constants'])]  # oracle_cost.carry_save
         elif op=='sub':result=[v[0]-v[1]]
         elif op=='mul':result=[(v[0]*v[1])>>f]
         elif op=='cmul':result=[(v[0]*p['c'])>>f]
