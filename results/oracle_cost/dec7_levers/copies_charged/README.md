@@ -74,3 +74,77 @@ multipliers (123 + 123) and the comparators (54 + 54); batch argument fan-out ad
 
 `copy_charged.py` (copy definition, commutation rules, the two prices, re-rooting) and the `none` mode in
 `step5_assign.py`.
+
+## 3. Redesign and regroup with copies charged (Dec 7, measured)
+
+Built on 73dbf7c7 (levers 1+2+4+5, cut 3 removed) and priced with `copy_charged.py`. Code:
+`research/oracle_cost/copy_leaves.py` (new leaf builders) and `research/oracle_cost/copy_redesign.py` (builder
+identification, equivalence checks, MBU rewrite, unlookup, regroup, pricing). Output: `redesign/`.
+
+Leaf redesign rule: take gates off the critical wires or move them to fresh wires; never only reorder gates so a copy
+label becomes an XOR. Changes:
+
+- Brent-Kung adders and comparators: in-place prefix node (G written into the high G wire, P on a fresh wire and
+  emitted first so the P chain runs ahead of G); comparator propagate kept in place in the inverted wire.
+- Wallace multipliers (plain and constant): 1-Toffoli in-place full adder (Cuccaro MAJ form, fresh carry wire),
+  in-place half adder, in-place final rows.
+- Lookups and unlookups: decoder low child computed in place (CCX into the high child, CX back into the level wire).
+- Fan-out shift: one copy register and one difference register per stage, so fan-outs run in parallel at the start
+  and clears at the end.
+
+Per leaf, MBU form, depth before -> after (multi / tree): add64 17 -> 13 multi; sub56 17 -> 13; lt48 14 -> 9;
+multiplier 47 -> 25 / 61 -> 35 (Toffolis 7,714 -> 5,510); constant multiplier 41 -> 22 / 46 -> 26; exp lookup
+31 -> 17 / 45 -> 31; shift tree 114 -> 60 (multi 26 unchanged, qubits 1,568 -> 2,432). Every other redesigned leaf
+uses fewer qubits.
+
+Regroup: batches re-packed with `step5_schedule` under depth weights for each price (v4, multi, tree) and slack 0 or 2;
+every schedule priced under every model.
+
+| Schedule | v4 count | multi | tree |
+|---|---:|---:|---:|
+| wv4_s0 | 9.323 | 12.515 | 20.464 |
+| wv4_s2 | 9.459 | 12.628 | 20.305 |
+| **wmulti_s0** | **9.119** | **12.253** | 19.851 |
+| wmulti_s2 | 9.187 | 12.401 | 20.419 |
+| wtree_s0 | 9.800 | 13.003 | 19.579 |
+| **wtree_s2** | 9.618 | 12.798 | **19.374** |
+
+Against section 2 (cut 3 removed): v4 count 12.833 -> 9.119, multi 18.988 -> 12.253, tree 27.869 -> 19.374.
+
+Best builds: multi (wmulti_s0, 41 batches) iterate 1,073 = financial 1,001 (of which batch fan-out 56) + 2 x
+selector 28 + 1 + reflection 15. Tree (wtree_s2, 44 batches) iterate 1,700 = financial 1,616 (batch fan-out 308) +
+2 x 34 + 1 + 15. Toffolis per iterate 13,487,838 -> 11,853,996; T supply depth 474.2, so depth binds everywhere.
+Logical qubits 9,727,839 (cap 10M). The redesigned alias lookup is small enough that all 476 calls fit one batch.
+
+What binds after (wmulti_s0, per-batch tallest leaves summed over both passes):
+- multi: adders 237 + 237 of 1,001 (the sequential add waves in batches 6-13 and the 416 -> 1 add reduction tree in
+  batches 23-31), constant multipliers 64 + 64, batch fan-out 56, comparators 53 + 53, lookup 39 / unlookup 18,
+  shift 26 + 26, multiplier 25 + 25, select 24 + 24.
+- tree: batch fan-out 328, select 208 + 208 (16 per pass, flag fanned out to 72 copies), adders 163 + 163, lookup 80 /
+  unlookup 34, constant multipliers 78 + 78, shift 60 + 60.
+
+M 10 under multi needs iterate about 875, about 199 layers fewer. Not built and not estimated: carry-save
+accumulation for the add chain and reduction tree (a graph change, not a leaf change), and a cheaper select fan-out
+under tree.
+
+### Checks (redesign)
+
+- Each new leaf matches its original on every input: lookups over all 2^q addresses, others on 256 lanes (all zeros,
+  all ones, random, dirty outputs); same outputs, both leaves' private wires clean, arguments restored
+  (`redesign/leaf_checks.json`, 16 leaves + 3 unlookups, all pass).
+- MBU rewrite of each new leaf passes the step6_mbu static proof; unlookups pass the static proof and
+  `unlookup.lane_proof` (seeds 31, 32) and use no more qubits than their forward leaf.
+- `price()` reproduces the section 2 numbers exactly on the old leaves.
+- 8-seed replay of both best schedules: `redesign/replay8_wmulti_s0.json`, `redesign/replay8_wtree_s2.json`.
+- Bias unchanged: same arithmetic map, outputs bit-equal (2.9015e-4).
+
+### Limits (redesign)
+
+- Still a resource estimate on v4's machine, not hardware. Copies-free count (9.119) is below 10 but copies are not
+  free on any real layout.
+- Only local leaf redesigns and regrouping were tried; the add chain and reduction tree keep their graph shape.
+
+### Needs human review (redesign)
+
+`copy_leaves.py` (in-place prefix node, 1-Toffoli full adder, in-place decoder, shift registers) and
+`copy_redesign.py` (builder identification, equivalence harness, regroup weights).
