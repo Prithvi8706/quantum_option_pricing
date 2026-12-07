@@ -69,3 +69,32 @@ Cap table (`cap_table.json`, failure 1e-4 for the EB bound, range S_v4 − S'):
 `research/call_count/payoff_sample.py`, `n_levers.py`, `cap_table.py`; `n_levers.json`, `cap_table.json`.
 Paper check: `/mnt/project-files/call-count-papers/LITERATURE_CHECK.md` (project folder, not in the repo).
 New code needs human review: the cap/tail logic in `n_levers.py` and `cap_table.py`.
+
+## Built: the $27.31 cap (c' = 300), 7 Dec 2026
+
+- **Selector** (`research/call_count/cap_selector.py`, `cap_selector.json`): the existing CSA selector with constant
+  300 in place of 211. For y >= 2^53 // 300 the comparison flag is always 1, which is an exact clip at
+  S' = 8192/300 = $27.307; no new gates. Static check, lane check and exhaustive small-width lanes pass; full-width
+  edge and random cases: 4,656 at c = 300 (2,424 in the clip region) and 4,854 at c = 211, 0 failures. c = 211
+  reproduces the reference selector costs. Iterate depth change: multi-target CNOT -2 layers, other models 0.
+- **Tail certificate** (`research/call_count/tail_cert.py`, `tail_cert/r1/`): pre-registered n = 2^23, fresh seed
+  [2026120731, 8, 52], delta_T = 1e-4, protocol.json written before any draw. Range R = 40e^{-rT} - S' = 11.51.
+  Sample mean of E[(Y - S')^+] 1.441e-5 (195 of 8,388,608 paths clipped, max payoff $30.02);
+  one-sided Maurer-Pontil Thm 4 bound **5.208e-5**.
+- **Result** (`research/call_count/cap_final.py`, `cap_final.json`):
+
+| | v4 cap $38.82 | $27.31 cap |
+|---|---:|---:|
+| N | 100,924 | **82,950** (-17.8%) |
+| M copies free | 6.870 | **5.659** |
+| M multi-target CNOT | 9.459 | **7.768** |
+| M CX tree | 16.081 | **13.229** |
+| Bias (oracle-cost 2.9015e-4 + cap tail) | 2.9015e-4 | **3.4223e-4** of 5.5e-4 (2.08e-4 spare) |
+
+- **For review:** (1) A2a's step 1 is pathwise and min(., S') is 1-Lipschitz, so it carries to the capped payoff, but
+  H_price is a bound on the uncapped mean and needs its own capped version or argument; (2) delta_T = 1e-4 adds to
+  the run's total failure probability, as U1's does; (3) PRNG iid-ness is assumed, as in U1.
+- **Not wired into the pipeline.** COEF comes from `research/claim_debts_20261022/c11/u2_wrapper.py`, which is
+  hash-pinned by `results/claim_debts_20261022/c11/run001/summary.json`, and it is imported by step6_assemble,
+  copy_charged, copy_redesign, carry_save and step5_schedule/assign. Wiring c = 300 in means passing the constant
+  through those files, which overlaps the circuit-cuts work on copy pricing and select fan-out.
