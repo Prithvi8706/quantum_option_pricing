@@ -1,0 +1,12 @@
+== step_wtree_s0 multi
+forward sum 256 {'csum': 67, 'lookup': 39, 'shift': 26, 'mul': 25, 'add': 24, 'cmul': 23, 'clip': 20, 'lt': 15, 'select': 8, 'allflags': 7, 'bits': 2}
+[(1, 'lookup', 22, 472), (2, 'lt', 8, 468), (3, 'select', 4, 468), (4, 'bits', 1, 468), (5, 'add', 12, 468), (6, 'cmul', 22, 468), (7, 'csum', 38, 8), (8, 'clip', 20, 416), (9, 'bits', 1, 832), (10, 'lookup', 17, 1248), (11, 'mul', 25, 416), (12, 'add', 12, 416), (13, 'shift', 26, 416), (14, 'csum', 29, 53), (15, 'cmul', 1, 52), (16, 'lt', 7, 52), (17, 'allflags', 7, 1), (18, 'select', 4, 1)]
+== step_wtree_s0 tree
+forward sum 411 {'csum': 95, 'lookup': 80, 'shift': 60, 'mul': 35, 'select': 32, 'clip': 32, 'cmul': 29, 'add': 24, 'lt': 15, 'allflags': 7, 'bits': 2}
+[(1, 'lookup', 47, 472), (2, 'lt', 8, 468), (3, 'select', 16, 468), (4, 'bits', 1, 468), (5, 'add', 12, 468), (6, 'cmul', 26, 468), (7, 'csum', 66, 8), (8, 'clip', 32, 416), (9, 'bits', 1, 832), (10, 'lookup', 33, 1248), (11, 'mul', 35, 416), (12, 'add', 12, 416), (13, 'shift', 60, 416), (14, 'csum', 29, 53), (15, 'cmul', 3, 52), (16, 'lt', 7, 52), (17, 'allflags', 7, 1), (18, 'select', 16, 1)]
+== step_wv4_s0 multi
+forward sum 256 {'csum': 67, 'lookup': 39, 'shift': 26, 'mul': 25, 'add': 24, 'cmul': 23, 'clip': 20, 'lt': 15, 'select': 8, 'allflags': 7, 'bits': 2}
+[(1, 'lookup', 22, 472), (2, 'lt', 8, 468), (3, 'select', 4, 468), (4, 'bits', 1, 468), (5, 'add', 12, 468), (6, 'cmul', 22, 468), (7, 'csum', 38, 8), (8, 'clip', 20, 416), (9, 'bits', 1, 1248), (10, 'lookup', 17, 832), (11, 'mul', 25, 416), (12, 'add', 12, 416), (13, 'shift', 26, 416), (14, 'csum', 29, 53), (15, 'cmul', 1, 52), (16, 'lt', 7, 52), (17, 'allflags', 7, 1), (18, 'select', 4, 1)]
+== step_wv4_s0 tree
+forward sum 416 {'csum': 95, 'lookup': 80, 'shift': 60, 'mul': 35, 'select': 32, 'clip': 32, 'cmul': 29, 'add': 24, 'lt': 15, 'bits': 7, 'allflags': 7}
+[(1, 'lookup', 47, 472), (2, 'lt', 8, 468), (3, 'select', 16, 468), (4, 'bits', 1, 468), (5, 'add', 12, 468), (6, 'cmul', 26, 468), (7, 'csum', 66, 8), (8, 'clip', 32, 416), (9, 'bits', 6, 1248), (10, 'lookup', 33, 832), (11, 'mul', 35, 416), (12, 'add', 12, 416), (13, 'shift', 60, 416), (14, 'csum', 29, 53), (15, 'cmul', 3, 52), (16, 'lt', 7, 52), (17, 'allflags', 7, 1), (18, 'select', 16, 1)]

@@ -15,6 +15,7 @@ check() tests directly against the U2 builder.
 Run: python -m research.oracle_cost.step5_selector <step4_narrow_dir> <out_dir>
 """
 import json
+import os
 import random
 import sys
 import time
@@ -24,6 +25,12 @@ import numpy as np
 
 from research.claim_debts_20261022.c11 import iterate_compile as C
 from research.claim_debts_20261022.c11.u2_wrapper import B, C as COEF, W, YB, make_u2_selector
+
+# oracle_cost.tail_cuts fold: ORACLE_COST_SELECTOR="c,b,yb" replaces the selector constant, uniform width and Y width
+# (flag = [sel_b < c Y]); every pipeline module imports COEF, B, YB from here. Unset = C11's 211, 53, 46.
+SELECTOR_OVERRIDE = os.environ.get("ORACLE_COST_SELECTOR")
+if SELECTOR_OVERRIDE:
+    COEF, B, YB = (int(x) for x in SELECTOR_OVERRIDE.split(","))
 from research.journal_sprint.reversible_fixed_point import Program
 from research.oracle_cost.ledger import leaf_toffoli_depth
 from research.oracle_cost.step2_integrate import C11_OUT, window_m

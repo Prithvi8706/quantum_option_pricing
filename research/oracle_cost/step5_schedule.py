@@ -132,7 +132,7 @@ def main(step_dir, selector_dir, out, cap=10_000_000, slack=0):
     fin_wave, _, _ = C.financial(source, target, wave_schedule)
     p, _ = build_csa_selector(W, YB, COEF, B)
     sel = np.asarray(rows(p), dtype=np.int32)
-    n_rand = sum(nd["params"]["bits"] for nd in target["nodes"] if nd["op"] == "input") + 53
+    n_rand = sum(nd["params"]["bits"] for nd in target["nodes"] if nd["op"] == "input") + B
     it, parts = C.compose(fin, sel, p.qubits, n_rand)
     it_wave, _ = C.compose(fin_wave, sel, p.qubits, n_rand)
     sel_check = json.loads((Path(selector_dir) / "step5_selector.json").read_text())

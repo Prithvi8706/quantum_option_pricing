@@ -160,7 +160,7 @@ def main(step_dir, selector_dir, out, mode, cap=10_000_000, margin=0, n_check=30
     C.make_reflection = make_tree_reflection
     fin, _, _ = C.financial(new_source, target, schedule)
     p, _ = build_csa_selector(W, YB, COEF, B)
-    n_rand = sum(nd["params"]["bits"] for nd in target["nodes"] if nd["op"] == "input") + 53
+    n_rand = sum(nd["params"]["bits"] for nd in target["nodes"] if nd["op"] == "input") + B
     it, parts = C.compose(fin, np.asarray(rows(p), dtype=np.int32), p.qubits, n_rand)
     supply = 4 * it["ccx"] / 1e5
     res = dict(schema="oracle-cost-step5-assign-v1", mode=mode, margin=margin, cap=cap, passes=passes,

@@ -135,7 +135,7 @@ def main(step_dir, mbu_dir, out, cap=10_000_000):
 
     # 3. selector, reflection, iterate
     sel, sel_q, sel_rep = selector()
-    n_rand = sum(nd["params"]["bits"] for nd in target["nodes"] if nd["op"] == "input") + 53
+    n_rand = sum(nd["params"]["bits"] for nd in target["nodes"] if nd["op"] == "input") + B
     ref, ref_q, ref_rep = reflection(n_rand)
     sel_ccx = int((sel[:, 0] == 3).sum())
     ref_ccx = int((ref[:, 0] == 3).sum())

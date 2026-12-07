@@ -206,3 +206,102 @@ What binds after (wmulti_s2, tallest leaf per batch, forward pass, `carry_save/b
 
 `carry_save.py` (graph rewrite, leaf builder, `validate_csum`) and the three additive hooks: `ir.py` (csum
 evaluate), `interval_bounds.py` (csum bounds), `step4_narrow.narrow_validators` (csum contract check).
+
+## 5. Tail cuts and batch copies (Dec 7, measured)
+
+Question (Prithvi, Dec 7): fully exhaust the known circuit cuts (fold the end constants, top-bit comparators, batch
+copies, cut the select fan-out that binds under CX trees), each alone and stacked, with copies charged.
+Answer: stacking all five tail cuts with batch copies gives M **6.711** with multi-target CNOT copies (was 9.459),
+**10.266** with CX-tree copies (was 16.081) and **4.766** with copies free (was 6.870). Measured on built circuits,
+same pipeline and pricing as sections 3 and 4. Under CX trees M is still above 10 (iterate 898; M 10 needs about 875).
+
+Start: head 77d0b0e4 rebuilt from committed code, matched 6.870 / 9.459 / 16.081 exactly (`head_batch_overlap.json`).
+
+What the cuts are (`research/oracle_cost/tail_cuts.py`; the tail is
+Y = select(max_j basket_j < H, cmul_d(positive(cmul_a(A) - K)), 0) with A the 416-term sum):
+- **fold**: the two end constant multipliers and the sub leave the circuit; n K goes into the csum constant (exact)
+  and the scale d / n goes into the selector constant (c' = 8,258,101, b' = 77, yb 62; was 211, 53, 46). Rounding
+  c' is a literal error rho = 9.264e-9, at most 40 rho = 3.71e-7 dollars on the payoff.
+- **barrier**: max_j basket_j < H == AND_j (basket_j < H). The 102-node select/lt tournament becomes 52 compares
+  against H and one AND-tree leaf (IR op `allflags`). Exact.
+- **topbit**: x < C == floor(x / 2^k) < C / 2^k when C has k trailing zeros. Applied to the compares against H
+  (k = 42; 6 leaf widths, 49 to 54 bits). Exact. The 468 alias compares are input against input and are untouched.
+- **merge**: select(f, g(positive(z)), 0) == select(f AND z >= 0, g(z), 0); the positive leaf leaves the critical
+  path and z's sign bit joins the AND tree. Exact.
+- **clip**: the 416 clamp pairs min(max(x, -2^44), 3 2^42) become one leaf each: both flags by top-bit compares in
+  parallel, keep = [lo <= x < hi], one fan-out of keep (and of each flag to the 1-bits of its constant), one Toffoli
+  layer out ^= x AND keep. Exact. This is the cut for the select fan-out under CX trees: it removes one of the two
+  serial 72-wire select fan-outs per clamp and runs the two compares side by side.
+- **batch copies** (`research/oracle_cost/batch_overlap.py`): constants read by many calls are set on each reader
+  by X gates (free in every model) instead of fanned out, and a batch's fan-out or erase overlaps its neighbour
+  when the neighbour does not touch the copied variables and the copy layers fit in its depth (qubit peak checked
+  against the 10,000,000 cap). Pricing only; the circuit is the same.
+
+### Each cut alone, then stacked (best schedule per price; "+ batch" adds batch copies)
+
+| Build | Free | Multi | Multi + batch | Tree | Tree + batch | Logical qubits |
+|---|---:|---:|---:|---:|---:|---:|
+| Head (carry-save, section 4) | 6.870 | 9.459 | 9.232 | 16.081 | 14.332 | 9,501,471 |
+| fold | 6.302 | 8.914 | 8.687 | 15.853 | 14.150 | 9,501,182 |
+| barrier | 5.575 | 7.915 | 7.620 | 13.787 | 11.788 | 9,497,800 |
+| topbit | 6.847 | 9.437 | 9.210 | 16.081 | 14.377 | 9,501,471 |
+| merge | 6.938 | 9.573 | 9.346 | 16.035 | 14.286 | 9,501,401 |
+| clip | 6.734 | 9.141 | 9.096 | 14.036 | 13.923 | 9,470,615 |
+| fold + barrier + topbit | 4.843 | 6.984 | **6.688** | 12.696 | 10.697 | 9,497,511 |
+| fold + barrier + topbit + merge | 4.843 | 6.984 | **6.688** | 12.515 | 10.516 | 9,497,441 |
+| fold + barrier + topbit + clip | 4.767 | 6.825 | 6.711 | 10.811 | 10.448 | 9,466,655 |
+| **all five** | **4.766** | 6.825 | 6.711 | 10.629 | **10.266** | 9,466,585 |
+
+Iterates for all five: free 409 (T supply 413.8 binds, so M uses 413.8), multi 595 / 585 with batch, tree 930 / 898
+with batch. Batches 32 -> 18, forward calls 8,027 -> 6,723, Toffolis per iterate 10,769,684 -> 10,344,444.
+
+Notes on the table:
+- merge alone is worse than the head under free and multi (cause not traced); in the stack it helps under CX
+  trees (10.448 -> 10.266) and changes nothing else.
+- clip costs 0.023 under multi in the stack (6.688 without it, 6.711 with it) and helps under free and CX trees.
+  All five is the committed choice: best under free and tree, 0.023 off the best under multi.
+- topbit alone moves M by at most 0.02 and is 0.045 worse under tree + batch (cause not traced). Its leaves have
+  Toffoli depth 10 to 12.
+- The fold makes the selector longer (free 9 -> 14 layers, multi 28 -> 36, tree 34 -> 47) because c' has 11 one
+  bits; the net is still a gain because the two end multipliers and the sub leave the iterate.
+- Under copies free, T supply now binds (413.8 vs depth 409), so Toffoli count matters again in that model.
+
+### What binds after (all five, tallest leaf per batch, forward pass, `tail_cuts/stack_all5/binds.txt`)
+
+- multi (256 per pass, was 376): carry-save sums 67 (prefix 38, basket sums and the 416-term sum in one batch 29), lookup 39, shift 26, multiplier 25,
+  two-operand adds 24, constant multipliers 23, clip 20, compares 15, select 8, allflags 7.
+- tree (411 per pass, was 618): carry-save sums 95, lookup 80, shift 60, multiplier 35, select 32 (the 468 alias
+  selects), clip 32, constant multipliers 29, adds 24.
+
+### Checks (tail cuts)
+
+- Rewrite: `ir.evaluate` of old and new graph on 40 random inputs (18 paying); every kept SSA value (9,416) and Y
+  equal; with fold, the selector probability gap is at most 3.48e-9 and the payoff gap 1.35e-7 dollars, inside
+  the 3.71e-7 bound (`stack_all5/tail_cuts.json`).
+- Each new leaf exact against its definition on random and edge words with dirty outputs, arguments restored,
+  scratch clean, literal inverse restores: 6 topbit, 3 clip, 1 allflags, 1 csum (`stack_all5/tail_checks.json`).
+  The folded selector: 1,692 cases, 0 failures.
+- Width promises proved on `interval_bounds.bound_graph` before storage (topbit, clip, allflags through the
+  narrow-validator hook), else the compile stops.
+- 8-seed replay of both best schedules of the all-five stack (`stack_all5/replay8_wtree_s0.json`, `stack_all5/replay8_wv4_s0.json`): every seed passes, circuit
+  equals graph, exponent words match, every input and workspace bit restored.
+- Bias: barrier, topbit, merge and clip are exact (same arithmetic map). The fold adds at most 3.71e-7 dollars, so
+  the bound is 2.9015e-4 + 3.71e-7 <= 2.9052e-4 (target 5.5e-4). This is an outward sum; the certificate was not
+  rerun. The old 1/416 and floor terms of the removed multipliers stay in the certificate as over-counts.
+
+### Limits (tail cuts)
+
+- Still a resource estimate on v4's machine, not hardware. Under CX-tree copies M is 10.27, above 10.
+- The fold's 3.71e-7 bias term uses the 40-rho cap the A2a certificate uses for the discount literal; that cap
+  should be checked by a person for the new constant.
+- Batch copies is a pricing pass: it assumes X-gate constant loads and overlap of copy layers with independent
+  neighbours, which the schedule files do not yet spell out gate by gate.
+
+### Needs human review (tail cuts)
+
+New: `research/oracle_cost/tail_cuts.py` (rewrites, five leaf builders, validators, fold selector choice),
+`research/oracle_cost/batch_overlap.py` (copy pricing with constants and overlap). Edits: `ir.py` (allflags and
+clip evaluate), `interval_bounds.py` (allflags, clip and the barrier select bounds), `compact_storage.py`
+(allflags mask), `step4_narrow.narrow_validators` (topbit, allflags, clip contracts), `step5_selector.py`
+(ORACLE_COST_SELECTOR override), the selector shift `+ 53` -> `+ B` in step6_assemble, copy_redesign,
+copy_charged, step5_schedule, step5_assign and carry_save, and `copy_redesign.builders` (new lowerings).

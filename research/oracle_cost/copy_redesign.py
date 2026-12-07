@@ -50,6 +50,9 @@ def plain(p):
 def builders(entry, target, stored):
     """(label, old gates, new gates, new qubits, new args, new outs) or None when the leaf is not redesigned."""
     op, contract = entry["op"], entry.get("input_contract") or {}
+    if (entry.get("spec") or {}).get("lowering") in ("oracle-cost-topbit-lt-v1", "oracle-cost-allflags-v1",
+                                                     "oracle-cost-clip-v1"):
+        return None  # tail_cuts leaves: built in place already (copy_leaves.build_prefix_lt_ip, AND tree)
     if op in ("add", "sub", "lt") and "signed_narrow_bits" in contract:
         w = contract["signed_narrow_bits"]
         if op == "lt":
@@ -300,7 +303,7 @@ def main(s5_dir, mbu_dir, asm_dir, ul_dir, out):
     sel_g = np.load(asm_dir / "selector_mbu.npy").tolist()
     sel_q = max(p.qubits, max(max(r[1:]) for r in sel_g) + 1)
     sel, _ = all_modes(sel_g, sel_q, sorted(set(regs["value"]) | set(regs["uniform"]) | {regs["flag"]}))
-    n_rand = sum(nd["params"]["bits"] for nd in target["nodes"] if nd["op"] == "input") + 53
+    n_rand = sum(nd["params"]["bits"] for nd in target["nodes"] if nd["op"] == "input") + B
     _, spec = make_tree_reflection(n_rand)
     ref_g = np.load(asm_dir / "reflection_mbu.npy").tolist()
     ref_q = max(spec["qubits"], max(max(r[1:]) for r in ref_g) + 1)

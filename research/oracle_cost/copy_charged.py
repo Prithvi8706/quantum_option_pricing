@@ -213,7 +213,7 @@ def main(asm_dir, ul_dir, out):
     sel_q = max(p.qubits, max(max(r[1:]) for r in sel) + 1)
     sel_io = sorted(set(regs["value"]) | set(regs["uniform"]) | {regs["flag"]})
     sd, sel_counts = all_modes(sel, sel_q, sel_io)
-    n_rand = sum(nd["params"]["bits"] for nd in target["nodes"] if nd["op"] == "input") + 53
+    n_rand = sum(nd["params"]["bits"] for nd in target["nodes"] if nd["op"] == "input") + B
     _, spec = make_tree_reflection(n_rand)
     ref = np.load(asm_dir / "reflection_mbu.npy").tolist()
     ref_q = max(spec["qubits"], max(max(r[1:]) for r in ref) + 1)

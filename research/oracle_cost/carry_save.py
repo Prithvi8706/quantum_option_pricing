@@ -420,7 +420,7 @@ def main(step_dir, out, cap=10_000_000, n_check=60, n_eval=12):
     C.make_reflection = make_tree_reflection
     fin, _, _ = C.financial(new_source, new_target, schedule)
     p, _ = build_csa_selector(W, YB, COEF, B)
-    n_rand = sum(nd["params"]["bits"] for nd in inputs) + 53
+    n_rand = sum(nd["params"]["bits"] for nd in inputs) + B
     it, parts = C.compose(fin, np.asarray(rows(p), dtype=np.int32), p.qubits, n_rand)
     supply = 4 * it["ccx"] / 1e5
     res = dict(schema="oracle-cost-step5-assign-v1", mode="carry-save", margin=0, cap=cap, passes=0, swaps={},

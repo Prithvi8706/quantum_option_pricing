@@ -165,7 +165,8 @@ def narrow_validators(mapping, leaf_dir):
         def storage(target, source, metadata):
             bounds, _ = bound_graph(target)
             nodes = [n for n in target["nodes"] if n["op"] != "input"]
-            narrow = {k for k, e in metadata.items() if is_narrow_entry(e)}
+            narrow = {k for k, e in metadata.items() if is_narrow_entry(e)
+                      and (e.get("spec") or {}).get("lowering") != "oracle-cost-topbit-lt-v1"}  # proved below
             from research.oracle_cost import carry_save as CS  # carry-save sums carry their own width promise
             csum = {k for k, e in metadata.items() if CS.is_csum_entry(e)}
             proved = 0
@@ -176,7 +177,22 @@ def narrow_validators(mapping, leaf_dir):
                 elif call["leaf"] in csum:
                     CS.validate_csum(node, metadata[call["leaf"]], bounds)
                     proved += 1
-            narrow |= csum
+            from research.oracle_cost import tail_cuts as TC  # top-bit comparators and the barrier AND (Dec 7)
+            values = TC.const_values(target)
+            topbit = {k for k, e in metadata.items() if TC.is_topbit_entry(e)}
+            allflags = {k for k, e in metadata.items() if TC.is_allflags_entry(e)}
+            clip = {k for k, e in metadata.items() if TC.is_clip_entry(e)}
+            for node, call in zip(nodes, source["forward_calls"]):
+                if call["leaf"] in topbit:
+                    TC.validate_topbit(node, metadata[call["leaf"]], bounds, values)
+                    proved += 1
+                elif call["leaf"] in allflags:
+                    TC.validate_allflags(node, metadata[call["leaf"]], bounds)
+                    proved += 1
+                elif call["leaf"] in clip:
+                    TC.validate_clip(node, metadata[call["leaf"]], bounds)
+                    proved += 1
+            narrow |= csum | topbit | allflags | clip
             stripped = {k: ({x: y for x, y in e.items() if x != "input_contract"} if k in narrow else e)
                         for k, e in metadata.items()}
             res = original(target, source, stripped)
