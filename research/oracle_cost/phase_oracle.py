@@ -48,6 +48,28 @@ from research.oracle_cost.step2_integrate import T_C
 
 # ---------------------------------------------------------------- P from a selector program
 
+def phase_gates_fused(p, regs):
+    """P with the barrier fused in (tail_cuts "fuse"): phase (-1)^(control AF t). g = CCX(control, AF) on a fresh wire
+    at the start (wire-disjoint from the selector, so it runs beside the selector's first layer), CZ(g, w_i) and
+    Z(g) in place of the flag gates, the selector undone, g undone. Wires: control, af, g appended."""
+    flag = regs["flag"]
+    control, af, gw = p.qubits, p.qubits + 1, p.qubits + 2
+    out, k = [(control, af, gw)], 0
+    for gt in p.gates:
+        if gt[-1] != flag:
+            assert flag not in gt, "the selector reads its flag"
+            out.append(gt)
+        elif len(gt) == 1:
+            out.append(("z", gw))
+        elif len(gt) == 2:
+            out.append(("cz", gw, gt[0]))
+            k += 1
+        else:
+            raise AssertionError("a Toffoli writes the flag")
+    out.append((control, af, gw))
+    return out, (control, af, gw), k
+
+
 def phase_gates(p, regs):
     """Gate list of P: ('x'|'cx'|'ccx', wires...) and ('cz', control, w), ('z', control). Control is a new wire."""
     flag, control = regs["flag"], p.qubits
@@ -103,6 +125,28 @@ def phase_check(builder, word_width, c, b, yb, n_y=40, seed=2026120701):
                 fails += (s1 != s0) or (sign != want)
     return dict(c=c, b=b, yb=yb, cases=cases, failures=fails, cz_on_control=k, gates=len(gates),
                 qubits=p.qubits + 1)
+
+
+def phase_check_fused(builder, word_width, c, b, yb, n_y=30, seed=2026120702):
+    """Fused P on edge and random (z, u), every (control, AF): wires restored, sign (-1)^(control AF [u < c z])."""
+    p, regs = builder(word_width, yb, c, b)
+    gates, (control, af, gw), k = phase_gates_fused(p, regs)
+    r = random.Random(seed)
+    ys = [0, 1, (1 << yb) - 1, ((1 << b) - 1) // c] + [r.randrange(1 << yb) for _ in range(n_y)]
+    junk = [r.getrandbits(word_width) for _ in range(3)]  # AF = 0 with any word in the value register
+    cases = fails = 0
+    for y in ys + junk:
+        for u in {0, (1 << b) - 1, (c * (y % (1 << yb))) % (1 << b)} | {r.randrange(1 << b) for _ in range(3)}:
+            for ctl in (0, 1):
+                for a in (0, 1):
+                    if y >= 1 << yb and a:
+                        continue  # AF = 1 promises 0 <= z < 2^yb (the merged select's interval)
+                    s0 = basis(regs["value"], y) | basis(regs["uniform"], u) | (ctl << control) | (a << af)
+                    s1, sign = run_signed(gates, s0)
+                    want = -1 if ctl and a and u < c * y else 1
+                    cases += 1
+                    fails += (s1 != s0) or (sign != want)
+    return dict(c=c, b=b, yb=yb, cases=cases, failures=fails, cz_on_g=k, gates=len(gates), qubits=p.qubits + 3)
 
 
 # ---------------------------------------------------------------- the identity on a statevector
@@ -162,7 +206,7 @@ def m_of(n_calls, d_eff):
     return 10 * (n_calls * d_eff + STEP7_OVERHEAD) * 1e-7 / T_C
 
 
-def price(cr_dir, bo_json, asm_dir, out, n_calls):
+def price(cr_dir, bo_json, asm_dir, out, n_calls, fused="0"):
     """Reprice every schedule and model of copy_redesign.json ("serial") and batch_overlap.json (its variants)
     with one selector less per iterate; the T supply loses one selector's CCX count (MBU form)."""
     cr_dir, n_calls = Path(cr_dir), int(n_calls)
@@ -170,8 +214,11 @@ def price(cr_dir, bo_json, asm_dir, out, n_calls):
     bo = json.loads(Path(bo_json).read_text())
     asm = json.loads((Path(asm_dir) / "step6_assemble.json").read_text())
     sel_ccx = asm["selector"]["stats"]["ccx_mbu"]
+    fused = fused not in ("0", "", "no")
+    extra = 1 if fused else 0  # fused: g = CCX(control, AF) priced as one more layer (it runs beside the selector)
     res = dict(n_calls=n_calls, selector_ccx_mbu=sel_ccx, step7_overhead=STEP7_OVERHEAD, t_c=T_C,
-               formula="iterate = financial + selector + 1 + reflection (one selector less than before)",
+               fused=fused, formula="iterate = financial + selector + 1 + reflection (one selector less than before)"
+               + ("; fused: + 1 for g = CCX(control, AF), the select batch already gone from financial" if fused else ""),
                copy_redesign=str(cr_dir), batch_overlap=str(bo_json), schedules={})
     for name, entry in cr["schedules"].items():
         rows = {}
@@ -190,8 +237,8 @@ def price(cr_dir, bo_json, asm_dir, out, n_calls):
         for variant, per in rows.items():
             for m, v in per.items():
                 it_before = v["financial"] + 2 * v["selector"] + 1 + v["reflection"]
-                it = v["financial"] + v["selector"] + 1 + v["reflection"]
-                supply = v["supply_before"] - 4 * sel_ccx / 1e5
+                it = v["financial"] + v["selector"] + extra + 1 + v["reflection"]
+                supply = v["supply_before"] - 4 * (sel_ccx - (2 if fused else 0)) / 1e5
                 d = max(it, supply)
                 out_rows.setdefault(variant, {})[m] = dict(
                     financial=v["financial"], selector=v["selector"], reflection=v["reflection"],
@@ -218,5 +265,6 @@ if __name__ == "__main__":
         print(json.dumps(dict(toy=toy())), flush=True)
         for name, bl in (("ip", build_csa_selector_ip), ("fresh", build_csa_selector_fresh)):
             print(json.dumps(dict(builder=name, **phase_check(bl, W, c, b, yb))), flush=True)
+            print(json.dumps(dict(builder=name, fused=True, **phase_check_fused(bl, W, c, b, yb))), flush=True)
     elif sys.argv[1] == "price":
         price(*sys.argv[2:])

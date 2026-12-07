@@ -69,7 +69,7 @@ MASK = (1 << W) - 1
 TOPBIT = "oracle-cost-topbit-lt-v1"
 ALLFLAGS = "oracle-cost-allflags-v1"
 CLIP = "oracle-cost-clip-v1"
-OPTIONS = ("fold", "barrier", "topbit", "merge", "clip")
+OPTIONS = ("fold", "barrier", "topbit", "merge", "clip", "fuse")
 from research.oracle_cost.payoff_cap import SELECTOR_COEF as SEL_C  # selector constant the fold rescales (cap)
 SEL_B = 53  # C11 U2 selector width: flag = [sel_53 < SEL_C Y]
 MIN_K = 4
@@ -500,6 +500,12 @@ def rewrite(target, source, options, bounds):
         fv = flag
     yn["args"] = [fv, pay_new, yn["args"][2]]
     zval = pos_arg
+    if "fuse" in options:  # Y = select(AF, z, 0) leaves the graph; the iterate's phase oracle reads AF and z
+        assert "merge" in options and "barrier" in options and "fold" in options, "fuse needs fold, barrier, merge"
+        assert not g.readers[y], "Y is read inside the graph"
+        g.removed.add(g.prod[y])
+        g.outputs = {"Y": pay_new, "AF": fv}
+        info["fuse"] = dict(select_removed=True, outputs=["Y = z (the select's payoff argument)", "AF"])
 
     # constants read only by removed nodes
     still_read = {a for lst in g.added.values() for nd in lst for a in nd["args"]}
@@ -549,7 +555,8 @@ def rewrite(target, source, options, bounds):
     new_target = dict(target, nodes=nodes, inputs=[nd["out"][0] for nd in nodes if nd["op"] == "input"],
                       outputs={k: ren[v] for k, v in g.outputs.items()},
                       oracle_cost_tail_cuts=dict(options=sorted(options), **{k: v for k, v in info.items()}))
-    changed = {A, g.node(pos)["out"][0], y} if "fold" in options else set()  # the fold moves n K into A's constant
+    changed = {A, g.node(pos)["out"][0], y} if "fold" in options else set()
+  # the fold moves n K into A's constant
     if "merge" in options:  # the discount multiply now reads z itself (negative z only when the flag is 0)
         changed |= {g.node(cm_d)["out"][0], g.node(pos)["out"][0]}
     kept = {v: ren[v] for v in ren if v in g.prod and g.prod[v] not in g.removed and v not in changed}
@@ -566,6 +573,13 @@ def selector_params(info, extra_bits):
     c = round(t * (1 << b))
     rho = abs(Fraction(c, 1 << b) - t) / t
     return c, b, t, rho
+
+
+def y_interval(target, bounds):
+    """Interval of the selector's Y: the output itself, or with fuse the merged select's [0, max(0, hi z)] (when AF
+    is 1, z >= 0; when AF is 0 the phase oracle ignores Y)."""
+    lo, hi = bounds[target["outputs"]["Y"]]
+    return (0, max(0, hi)) if "AF" in target["outputs"] else (lo, hi)
 
 
 def best_selector(info, max_rho):
@@ -591,6 +605,8 @@ def equivalent(old, new, kept, options, info, sel, n_eval, seed):
         if any(v1[a] != v2[b] for a, b in kept.items()):
             return False, None
         y1, y2 = CS.signed72(v1[old["outputs"]["Y"]]), CS.signed72(v2[new["outputs"]["Y"]])
+        if "AF" in new["outputs"]:  # fused: the select is the phase oracle's AND with AF
+            y2 = y2 if v2[new["outputs"]["AF"]] & 1 else 0
         if "fold" not in options:
             if y1 != y2:
                 return False, None
@@ -626,7 +642,7 @@ def main(step_dir, out, options, cap=10_000_000, n_check=60, n_eval=12, max_rho=
     sel = None
     if "fold" in options:
         pc, c, b, rho = best_selector(info, Fraction(max_rho))
-        yb = max(signed_interval_bits(*new_bounds[new_target["outputs"]["Y"]], W) - 1, 1)
+        yb = max(signed_interval_bits(*y_interval(new_target, new_bounds), W) - 1, 1)
         sel = (c, b)
         report["selector"] = dict(c=c, b=b, yb=yb, popcount=pc, rho=float(rho), rho_exact=[rho.numerator, rho.denominator],
                                   payoff_literal_error_dollars_upper=float(40 * rho),
@@ -784,7 +800,7 @@ def selector_env(step_dir, options, max_rho="1e-8"):
     source = json.loads((step_dir / "source.json").read_text())
     new_target, _, _, info = rewrite(target, source, set(options.split(",")), bound_graph(target)[0])
     _, c, b, _ = best_selector(info, Fraction(max_rho))
-    yb = max(signed_interval_bits(*bound_graph(new_target)[0][new_target["outputs"]["Y"]], W) - 1, 1)
+    yb = max(signed_interval_bits(*y_interval(new_target, bound_graph(new_target)[0]), W) - 1, 1)
     print(f"{c},{b},{yb}")
 
 
