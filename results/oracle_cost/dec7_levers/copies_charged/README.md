@@ -266,6 +266,15 @@ Notes on the table:
   bits; the net is still a gain because the two end multipliers and the sub leave the iterate.
 - Under copies free, T supply now binds (413.8 vs depth 409), so Toffoli count matters again in that model.
 
+### Alternative: lighter selector constant (measured, not replayed)
+
+`tail_cuts` with max_rho 2e-6 picks c' = 129,033, b' = 71 (8 one-bits instead of 11), rho 1.341e-6, so the fold's
+literal term is at most 5.37e-5 dollars and the bias bound becomes 2.9015e-4 + 5.37e-5 <= 3.44e-4 (target 5.5e-4).
+The selector gets shorter (free 14 -> 11 layers, multi 36 -> 34, tree 47 -> 42). With batch copies: multi
+**6.666** (was 6.711), tree **10.152** (was 10.266), free 4.766 unchanged (T supply binds)
+(`tail_cuts/stack_all5_light_selector/`). It spends about a fifth of the remaining bias headroom for these gains,
+and it has not had the 8-seed replay, so it is not the committed choice.
+
 ### What binds after (all five, tallest leaf per batch, forward pass, `tail_cuts/stack_all5/binds.txt`)
 
 - multi (256 per pass, was 376): carry-save sums 67 (prefix 38, basket sums and the 416-term sum in one batch 29), lookup 39, shift 26, multiplier 25,
