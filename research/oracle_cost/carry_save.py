@@ -41,11 +41,11 @@ from pathlib import Path
 import numpy as np
 
 from research.claim_debts_20261022.c11 import iterate_compile as C
-from research.controlled_source_completion import ir
+from research.oracle_cost import csum_ext as ir  # ir.evaluate that reads csum; ir.py stays pinned
 from research.controlled_source_completion.primitives import array_gates
 from research.journal_sprint.reversible_fixed_point import Program
 from research.limitation_program_20261001.constant_library import canonical
-from research.limitation_program_20261001.interval_bounds import bound_graph
+from research.oracle_cost.csum_ext import bound_graph  # csum-aware; interval_bounds.py stays pinned
 from research.limitation_program_20261001.prove_range_input import signed_interval_bits
 from research.oracle_cost import copy_leaves as CL
 from research.oracle_cost import step4_narrow as S4

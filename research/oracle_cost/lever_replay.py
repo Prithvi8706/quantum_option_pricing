@@ -22,7 +22,7 @@ import numpy as np
 from numba import njit
 
 from research.controlled_source_completion import compact_parallel_v7 as V7
-from research.controlled_source_completion.ir import evaluate
+from research.oracle_cost.csum_ext import evaluate  # csum-aware; ir.py stays pinned
 from research.oracle_cost import step4_narrow as S4
 from research.oracle_cost.step4_narrow import narrow_validators
 from research.oracle_cost.step5_assign import validate_either

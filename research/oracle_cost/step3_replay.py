@@ -14,7 +14,7 @@ import time
 from fractions import Fraction
 from pathlib import Path
 
-from research.controlled_source_completion.ir import evaluate
+from research.oracle_cost.csum_ext import evaluate  # csum-aware; ir.py stays pinned
 from research.oracle_cost.step3_splice import CORRELATION, validators
 
 MASK = (1 << 72) - 1

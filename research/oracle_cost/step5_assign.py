@@ -21,7 +21,7 @@ import numpy as np
 
 from research.claim_debts_20261022.c11 import iterate_compile as C
 from research.limitation_program_20261001.constant_library import canonical
-from research.limitation_program_20261001.interval_bounds import bound_graph
+from research.oracle_cost.csum_ext import bound_graph  # csum-aware; interval_bounds.py stays pinned
 from research.oracle_cost import step4_narrow as S4
 from research.oracle_cost import step5_schedule as S5S
 from research.oracle_cost.ledger import leaf_toffoli_depth

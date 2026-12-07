@@ -14,7 +14,7 @@ import sys
 import time
 from pathlib import Path
 
-from research.controlled_source_completion.ir import evaluate
+from research.oracle_cost.csum_ext import evaluate  # csum-aware; ir.py stays pinned
 from research.oracle_cost.step4_exp_splice import LN2, load_row, plan
 from research.oracle_cost.step4_lookup_exp import evaluate_w
 from research.oracle_cost.step4_narrow import narrow_validators

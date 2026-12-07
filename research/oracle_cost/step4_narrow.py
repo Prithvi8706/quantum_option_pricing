@@ -40,7 +40,7 @@ from research.controlled_source_completion.range_multiplier import leaf_spec as 
 from research.journal_sprint.reversible_fixed_point import Program
 from research.limitation_program_20261001.checkpoint_circuit import _native_cost
 from research.limitation_program_20261001.constant_library import canonical
-from research.limitation_program_20261001.interval_bounds import bound_graph
+from research.oracle_cost.csum_ext import bound_graph  # csum-aware; interval_bounds.py stays pinned
 from research.limitation_program_20261001.prove_range_input import INTEGRATION_LOWERING, signed_interval_bits
 from research.oracle_cost import lowdepth_leaves as LD
 from research.oracle_cost.ledger import leaf_toffoli_depth

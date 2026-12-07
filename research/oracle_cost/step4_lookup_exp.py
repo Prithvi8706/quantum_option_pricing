@@ -27,7 +27,7 @@ import numpy as np
 from mpmath import mp, mpf, exp, nint
 
 from research.limitation_program_20261001.checkpoint_circuit import _native_cost
-from research.limitation_program_20261001.interval_bounds import bound_graph
+from research.oracle_cost.csum_ext import bound_graph  # csum-aware; interval_bounds.py stays pinned
 from research.oracle_cost.alias_leaf import LOWERING, build_select_swap_lookup
 from research.oracle_cost.check_alias_leaf import check_lookup
 from research.oracle_cost.step3_splice import spec_key
