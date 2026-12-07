@@ -20,7 +20,7 @@ an iid sample of the contract (2^24 paths; 2^22 per importance-sampling shift), 
 | 1 | **Cap at 8192/320 = $25.60** | **79,944** | **−20.8%** | **7.507** | 5.456 | 12.752 | 1.65e-4 (EB UCB 2.00e-4) | selector multiply 320 = 2⁸ + 2⁶ (1 add, was 4 for 211) plus an overflow bit OR'd into the flag; likely shorter selector, not built | estimate (tail from sample) |
 | 1a | Cap at 8192/300 = $27.31 (safer) | 82,950 | −17.8% | 7.787 | 5.659 | 13.229 | 1.7e-5 (EB 3.8e-5) | same kind | estimate |
 | 2 | Importance sampling, common drift 0.025 + cap | 75,155 | −25.5% (−5.5% vs cap on the same 2^22 paths) | 7.061 before its circuit cost | 5.133 | 11.992 | cap tail ~2.3e-4 plus a new term for L's arithmetic | sum of 52 normals, one exp, one multiplier Y·L after the payoff: est. +25 to +50 layers, which cancels the 5.5% | estimate, not built |
-| 3 | Estimator constant | ≥ 100,773 | ≤ −0.15% | ≥ 9.445 | | | — | — | verified: DPSS optimum c = 4.173 |
+| 3 | Estimator constant (best possible window, c 4.1725) | ≥ 100,767 | ≤ −0.16% | ≥ 9.445 | | | — | — | verified: DPSS optimum c = 4.173 |
 | 4 | Control variate, geometric cousin | 163,947 to 200,509 | +62% to +99% | 15.38 to 18.79 | 11.18 to 13.65 | 26.14 to 31.95 | caps on each part | one more 416-term sum, one exp, subtract, β multiply: est. +25 to +60 layers, not built | estimate |
 | 5 | Layer-cake split (2 to 4 runs) | 148,311 to 307,826 | +47% to +205% | 13.94 to 28.89 | | | top cap | per-layer comparator | estimate |
 
