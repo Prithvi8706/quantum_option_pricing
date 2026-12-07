@@ -114,17 +114,23 @@ def sched_depth(gates, qubits, io, price="multi", charge="copies"):
             k = len(r.members) + 1
             off = land(k, price)
             end = max(r.end, r.start + off)
+            # The hub and every member already hold this round's tag up to r.end, and a cell
+            # holding a round's tag can only be marked again by that round, so only [r.end, end)
+            # needs checking for them (the same result as checking from r.start, without the
+            # quadratic rescan).
+            grow = end > r.end
             ok = (
-                free(hub, r.start, end, r.hub_tag)
+                free(hub, r.end, end, r.hub_tag)
                 and free(tgt, r.start + off - 1, end, r.hub_tag)
-                and all(free(m, r.start + o - 1, end, r.hub_tag) for m, o in r.members)
+                and (not grow or all(free(m, r.end, end, r.hub_tag) for m, _ in r.members))
             )
             if ok:
+                if grow:
+                    mark(hub, r.end, end, r.hub_tag)
+                    for m, _ in r.members:
+                        mark(m, r.end, end, r.hub_tag)
                 r.members.append((tgt, off))
-                mark(hub, r.start, end, r.hub_tag)
                 mark(tgt, r.start + off - 1, end, r.hub_tag)
-                for m, o in r.members:
-                    mark(m, r.start + o - 1, end, r.hub_tag)
                 r.end = end
                 st["members"] += 1
                 return r.start + off, end
