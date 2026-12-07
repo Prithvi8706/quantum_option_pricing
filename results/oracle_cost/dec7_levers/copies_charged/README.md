@@ -148,3 +148,61 @@ under tree.
 
 `copy_leaves.py` (in-place prefix node, 1-Toffoli full adder, in-place decoder, shift registers) and
 `copy_redesign.py` (builder identification, equivalence harness, regroup weights).
+
+## 4. Carry-save sums (Dec 7, measured)
+
+Question (Prithvi, Dec 7): build carry-save on the path sums and the 416-term sum, and measure it with copies charged.
+Answer: with multi-target CNOT copies charged, M is **9.459** (was 12.253). With CX-tree copies it is 16.081 (was
+19.374); copies free, 6.870 (was 9.119). Measured on built circuits, same pipeline and same copy pricing as section 3.
+
+What changed: `research/oracle_cost/carry_save.py` adds the IR op `csum` (out_j = sum of listed arguments +
+constant_j, mod 2^72) and rewrites every chain of two-operand adds into one csum node. The graph has three kinds:
+
+| Chain | Count | Adds replaced | Leaf | Proved width w |
+|---|---:|---:|---|---:|
+| log-price prefix (per asset: inc, drift, 6-level prefix) | 8 | 354 each | 104 args -> 52 outputs, Sklansky in carry-save form | 47 |
+| basket sum (per date) | 52 | 7 each | 8 args -> 1 | 52-57 |
+| 416-term average | 1 | 415 | 416 args -> 1, Wallace | 63 |
+
+Each leaf keeps the partial sums as two rows (in-place one-Toffoli full adders from `copy_leaves.py`) and runs one
+Brent-Kung carry-propagate add per output at the end. 884 single adds with no add neighbour stay as they are.
+
+| Model | Best schedule | Iterate | M before (section 3) | **M carry-save** |
+|---|---|---:|---:|---:|
+| copies free (v4 count) | wmulti_s2 | 599 | 9.119 | **6.870** |
+| multi-target CNOT | wmulti_s2 | 827 | 12.253 | **9.459** |
+| CX tree | wmulti_s0 | 1,410 | 19.374 | **16.081** |
+
+All six schedules (`carry_save/copy_redesign.json`): multi 9.459 to 9.891, tree 16.081 to 16.580, all below the
+section 3 best. Batches 41 -> 32. Toffolis per iterate 11,853,996 -> 10,769,684. T supply depth 430.8, so depth
+still binds everywhere. Logical qubits 9,727,839 -> 9,501,471: the rewrite uses 226,368 fewer, not more (3,144
+fewer SSA values, 13,919 -> 10,775, since intermediate sums are no longer held between batches; the largest leaf, the 416-term sum, needs 51,646 scratch).
+
+What binds after (wmulti_s2, tallest leaf per batch, forward pass, `carry_save/binds.txt`):
+- multi (376 per pass): carry-save sums 84 (prefix 38, average 28, basket 18), constant multipliers 65,
+  comparators 62, lookup 39, select 36, shift 26, multiplier 25, remaining two-operand adds 24. Adders were 237 per pass before.
+- tree (618 per pass): select 144 (flag fanned out to 72 copies), carry-save sums 112, constant multipliers 81,
+  lookup 80, comparators 62, shift 60.
+
+### Checks (carry-save)
+
+- Rewrite: `ir.evaluate` of old and new graph on 12 random inputs; the output and every kept SSA value are equal.
+- Each csum leaf (9 distinct) exact on full random 72-bit words, edge words and dirty outputs, arguments unchanged,
+  scratch clean, literal inverse restores (`carry_save/carry_save_checks.json`); small shapes also checked.
+- Width promise: `carry_save_bits` w is proved on `interval_bounds.bound_graph` for every call before storage
+  (`validate_csum`, through the same narrow-validator hook), else the compile stops.
+- step6_mbu static proof and lane check pass on every csum leaf (it asserts both for every leaf).
+- 8-seed replay of both best schedules (`carry_save/replay8_wmulti_s2.json`, `carry_save/replay8_wmulti_s0.json`):
+  all pass, circuit equals graph, exponent words match, every input and workspace bit restored.
+- Bias unchanged: same arithmetic map (every value equal), outputs bit-equal in the replay (2.9015e-4).
+
+### Limits (carry-save)
+
+- Still a resource estimate on v4's machine, not hardware. Multi-target CNOT pricing assumes one layer per fan-out
+  round; under 2-qubit CX trees M is 16.08.
+- The select fan-out (tree) and the end constant multipliers were not touched.
+
+### Needs human review (carry-save)
+
+`carry_save.py` (graph rewrite, leaf builder, `validate_csum`) and the three additive hooks: `ir.py` (csum
+evaluate), `interval_bounds.py` (csum bounds), `step4_narrow.narrow_validators` (csum contract check).
