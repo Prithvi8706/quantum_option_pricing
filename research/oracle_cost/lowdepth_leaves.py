@@ -1,16 +1,22 @@
-"""Step 2d (branch oracle-cost): low-Toffoli-depth replacements for serial leaves of the B8x52 source.
+"""Step 2d (branch oracle-cost): low-Toffoli-depth replacements for serial leaves of the B8x52
+source.
 
 Each builder emits the same clean-XOR map as the leaf it replaces, on the same native interface
-(arguments unchanged, output XOR f(args), every private wire back to zero), using only X, CX and CCX.
+(arguments unchanged, output XOR f(args), every private wire back to zero), using only X, CX and
+CCX.
 The depth savings come from three standard moves and no new arithmetic:
-  * fan-out: a control bit that gates a whole word (shift count bit, select flag, sign) is first copied
-    into one wire per position with a CX doubling tree, so the CCX gates of one stage run in one layer;
+  * fan-out: a control bit that gates a whole word (shift count bit, select flag, sign) is first
+    copied
+    into one wire per position with a CX doubling tree, so the CCX gates of one stage run in one
+    layer;
   * prefix carries: comparators and adders use a log-depth (generate, propagate) network
     (carry_lookahead.prefix_pairs / _compose) instead of a Cuccaro ripple;
   * exact power-of-two constants: c = 2^37 is an arithmetic right shift by 3 (CX only) and
     c = -2^41 is -2x, whose bits are x shifted XOR a prefix OR (log depth).
-Exactness is checked by check_lowdepth.py against the archived leaf (differential) and a reference map.
+Exactness is checked by check_lowdepth.py against the archived leaf (differential) and a reference
+map.
 """
+
 from research.controlled_source_completion.carry_lookahead import _compose
 from research.journal_sprint.reversible_fixed_point import Program, copy
 
@@ -74,7 +80,8 @@ def build_fanout_shift(width=72, fraction_bits=40, count_bits=7):
         following = program.register(width)
         span = fan_out(program, magnitude[bit], bit_copies)
         # Three phases (all difference CX, one CCX layer, undo CX) rather than position by position:
-        # the gates commute (each position owns its target and difference wire, sources are read only),
+        # the gates commute (each position owns its target and difference wire, sources are read
+        # only),
         # and the shared fill wire then never chains the positions through the CX level merge.
         sources = [(work[p], work[p - distance] if p >= distance else fill) for p in range(width)]
         for position, (old, shifted) in enumerate(sources):
@@ -164,7 +171,8 @@ def build_prefix_lt(width=72):
 
 
 def build_shift_right_cmul(width=72, shift=3):
-    """out ^= floor(signed(x) * 2^(F - shift) / 2^F) = arithmetic shift right; c = 2^37 at F = 40."""
+    """out ^= floor(signed(x) * 2^(F - shift) / 2^F) = arithmetic shift right; c = 2^37 at F =
+    40."""
     program = Program(compact=True)
     x, out = program.register(width), program.register(width)
     for j in range(width):
@@ -226,13 +234,18 @@ def build_negate_double_cmul(width=72):
 def fan_partial_products(program, args):
     """Same map, with every partial product CCX(a_j, b_i, v) reading its own copies of a_j and b_i.
 
-    The archived CSA multipliers read each operand bit in up to one CCX per partial product, so under
-    the depth convention their partial-product plane is as deep as an operand is wide. Here each (a_j, b_i)
-    pair gets a private copy of a_j and of b_i, filled by a CX doubling tree before the compute and cleared
-    by the reversed tree after the literal inverse; the inverse's partial products reuse the same copies.
+    The archived CSA multipliers read each operand bit in up to one CCX per partial product, so
+    under
+    the depth convention their partial-product plane is as deep as an operand is wide. Here each
+    (a_j, b_i)
+    pair gets a private copy of a_j and of b_i, filled by a CX doubling tree before the compute and
+    cleared
+    by the reversed tree after the literal inverse; the inverse's partial products reuse the same
+    copies.
     Every other gate is unchanged, so the map and all private wires are as in the source program.
     """
     from research.controlled_source_completion.primitives import array_gates
+
     rows = array_gates(program).tolist()
     left, right = set(args[0]), set(args[1])
     pairs = []
@@ -280,10 +293,14 @@ def _full_adder(program, x, y, z, last):
 def wallace_reduce(program, columns):
     """Reduce every column to at most two bits, keeping all old wires (exact literal cleanup later).
 
-    The archived loop applies 3:2 compressors only while some column exceeds two bits. Once the heights
-    are 3 and 2, each layer moves one carry one column up, so its tail is a ripple across the product
-    (about two Toffoli layers per column). Here the 3:2 layers stop at height 3, and one last layer puts a
-    full adder on every height-3 column and a half adder on every height-2 column: each column then holds
+    The archived loop applies 3:2 compressors only while some column exceeds two bits. Once the
+    heights
+    are 3 and 2, each layer moves one carry one column up, so its tail is a ripple across the
+    product
+    (about two Toffoli layers per column). Here the 3:2 layers stop at height 3, and one last layer
+    puts a
+    full adder on every height-3 column and a half adder on every height-2 column: each column then
+    holds
     its own sum and at most one incoming carry. Carries out of the top column vanish modulo 2^n.
     """
     n = len(columns)
@@ -292,7 +309,7 @@ def wallace_reduce(program, columns):
         for column, values in enumerate(columns):
             consumed = 0
             for offset in range(0, len(values) - 2, 3):
-                summed, carry = _full_adder(program, *values[offset:offset + 3], column + 1 == n)
+                summed, carry = _full_adder(program, *values[offset : offset + 3], column + 1 == n)
                 if carry is not None:
                     following[column + 1].append(carry)
                 following[column].append(summed)
@@ -326,11 +343,15 @@ def wallace_reduce(program, columns):
 def _finish(program, columns, n, fraction_bits, width, start, out):
     """Two rows to the output: prefix carries computed once and XORed straight into the output.
 
-    The archived leaves embed a complete clean adder (compute, product copy, its own inverse) inside the
-    compute that the leaf then inverts again, so the final add is paid four times; here it is computed
-    once in the compute section and cleared by the leaf's literal inverse. Carry into bit i is G[i-1:0].
+    The archived leaves embed a complete clean adder (compute, product copy, its own inverse) inside
+    the
+    compute that the leaf then inverts again, so the final add is paid four times; here it is
+    computed
+    once in the compute section and cleared by the leaf's literal inverse. Carry into bit i is
+    G[i-1:0].
     """
     from research.controlled_source_completion.carry_lookahead import prefix_pairs
+
     columns = wallace_reduce(program, columns)
     left, right = program.register(n), program.register(n)
     for column, values in enumerate(columns):
@@ -344,7 +365,7 @@ def _finish(program, columns, n, fraction_bits, width, start, out):
         program.gate(right[i], propagate[i])
         if i < n - 1:
             program.gate(left[i], right[i], generate[i])
-    prefixes = prefix_pairs(program, list(zip(generate, propagate[:n - 1])), "brent-kung")
+    prefixes = prefix_pairs(program, list(zip(generate, propagate[: n - 1])), "brent-kung")
     end = len(program.gates)
     for k, target in enumerate(out):
         bit = fraction_bits + k
@@ -355,13 +376,18 @@ def _finish(program, columns, n, fraction_bits, width, start, out):
 
 
 def build_wallace_multiplier(width=72, fraction_bits=40, active=None):
-    """Same map as prefix_multiplier (active None) or range_multiplier (active = [left, right] signed
+    """Same map as prefix_multiplier (active None) or range_multiplier (active = [left, right]
+    signed
     operand widths, under that leaf's proved contract): fanned partial products + wallace_reduce."""
     if active is None:
         from research.controlled_source_completion.prefix_multiplier import signed_partial_terms
+
         terms, correction = signed_partial_terms(width, fraction_bits)
     else:
-        from research.controlled_source_completion.range_multiplier import signed_range_partial_terms
+        from research.controlled_source_completion.range_multiplier import (
+            signed_range_partial_terms,
+        )
+
         terms, correction = signed_range_partial_terms(width, fraction_bits, *active)
     n = width + fraction_bits
     program = Program(compact=True)
@@ -392,9 +418,15 @@ def build_wallace_multiplier(width=72, fraction_bits=40, active=None):
     return program, [a, b], [out]
 
 
-def build_wallace_constant_multiplier(width, fraction_bits, coefficient, strategy="signed-digit-prefix-carry-save"):
-    """Same map as prefix_constant_multiplier (floor(signed(x) c / 2^f), full domain), wallace_reduce."""
-    from research.controlled_source_completion.prefix_constant_multiplier import signed_constant_partial_terms
+def build_wallace_constant_multiplier(
+    width, fraction_bits, coefficient, strategy="signed-digit-prefix-carry-save"
+):
+    """Same map as prefix_constant_multiplier (floor(signed(x) c / 2^f), full domain),
+    wallace_reduce."""
+    from research.controlled_source_completion.prefix_constant_multiplier import (
+        signed_constant_partial_terms,
+    )
+
     terms, correction = signed_constant_partial_terms(width, fraction_bits, coefficient, strategy)
     n = width + fraction_bits
     program = Program(compact=True)

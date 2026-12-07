@@ -1,34 +1,46 @@
 """Lever 1 (branch oracle-cost): base-2 exponential, with 1/ln2 folded into the log-price constants.
 
 Before (step 4 idea 4): every stock is exp(x / 2^40) of a natural-log word x, computed as
-    k = floor(x * INV_LN2 / 2^80),  r = x - k * LN2,  p = 2^40 exp(r / 2^40) from three chunks,  stock = shift(p, k),
+    k = floor(x * INV_LN2 / 2^80),  r = x - k * LN2,  p = 2^40 exp(r / 2^40) from three chunks,
+    stock = shift(p, k),
 which costs per exponential a 72-bit cmul by 2^40/ln2, a cmul by ln2, a sub and the r + 1 add.
-After: the whole log-price chain carries y = x / ln2 (a base-2 log). The constants that build it are rescaled once:
+After: the whole log-price chain carries y = x / ln2 (a base-2 log). The constants that build it are
+rescaled once:
     common and idiosyncratic coefficients, the drift, the initial log spot and the two clip bounds
     (c' = round(c_exact * 2^40 / ln2), from the exact model values, ties checked),
 so y is a sum of the same normals times the new constants. Then, exactly,
-    2^(y / 2^40) = 2^k * 2^(f / 2^40),   k = floor(y / 2^40) (the old bits(.,40) node, now on y),  f = y mod 2^40,
+    2^(y / 2^40) = 2^k * 2^(f / 2^40),   k = floor(y / 2^40) (the old bits(.,40) node, now on y),  f
+    = y mod 2^40,
     f = a 2^26 + b 2^13 + c,   2^(f/2^40) 2^40 = A[a] (1 + B[b]/2^40) (1 + C[c]/2^40),
     A[a] = 2^40 2^(a 2^-14),  B[b] = 2^40 (2^(b 2^-27) - 1),  C[c] = 2^40 (2^(c 2^-40) - 1).
-The circuit uses the rounded tables T1, E2, E3 (E3 is no longer the identity, so the low chunk gets its own 13-bit
-lookup) and the same two floor products v = T1 + floor(T1 E2 / 2^40), w = v + floor(v E3 / 2^40), p = w,
+The circuit uses the rounded tables T1, E2, E3 (E3 is no longer the identity, so the low chunk gets
+its own 13-bit
+lookup) and the same two floor products v = T1 + floor(T1 E2 / 2^40), w = v + floor(v E3 / 2^40), p
+= w,
 stock = shift(p, k). Removed per exponential: cmul 1/ln2, bits(-40), cmul ln2, sub, add(r + 1).
 Added per exponential: one 13-bit lookup.
 
 Proofs written to the result (exact or with stated mpmath margins):
-  * constants: mpmath at 80 digits, each new literal at least 1e-20 ulp from a rounding tie; the model values are
-    checked inside the archived exact enclosures (A02 bridge raw_log_prefix_envelopes); the new literal errors in
+  * constants: mpmath at 80 digits, each new literal at least 1e-20 ulp from a rounding tie; the
+    model values are
+    checked inside the archived exact enclosures (A02 bridge raw_log_prefix_envelopes); the new
+    literal errors in
     the natural-log domain |ln2 c' / 2^40 - c_exact| are written out (for the bias certificate);
-  * the log chain: every node fed by a rescaled constant reaches only add, the clip (lt/select) and the old
+  * the log chain: every node fed by a rescaled constant reaches only add, the clip (lt/select) and
+    the old
     cmul 1/ln2 sites, so nothing else changes meaning;
-  * error: worst-case |w - 2^40 2^(f/2^40)| over all f in [0, 2^40), from the table rounding errors and the two
-    floors, divided by the smallest exact value 2^40, gives the relative stock error alpha (there is no range
+  * error: worst-case |w - 2^40 2^(f/2^40)| over all f in [0, 2^40), from the table rounding errors
+    and the two
+    floors, divided by the smallest exact value 2^40, gives the relative stock error alpha (there is
+    no range
     reduction error any more: y = k 2^40 + f exactly);
   * sampled comparison against mpmath on edge and random f; every lookup leaf passes check_lookup;
-  * each new Wallace constant multiplier is checked exact against the library's default leaf for the same
+  * each new Wallace constant multiplier is checked exact against the library's default leaf for the
+    same
     constant and against the reference map (dirty outputs, clean scratch, literal inverse).
 Run: python -m research.oracle_cost.base2_exp <step4_lookup_dir> <out_dir> <cap>
 """
+
 import hashlib
 import json
 import random
@@ -41,10 +53,10 @@ from pathlib import Path
 import numpy as np
 from mpmath import mp, mpf, log, sqrt, nint
 
-from research.claim_debts_20261022.c11 import iterate_compile as C
+from research.claim_debts_20261022.c11 import iterate_compile as C  # noqa: N812
 from research.controlled_source_completion.primitives import Library, array_gates
 from research.limitation_program_20261001.checkpoint_circuit import _native_cost
-from research.oracle_cost import lowdepth_leaves as LD
+from research.oracle_cost import lowdepth_leaves as LD  # noqa: N812
 from research.oracle_cost.alias_leaf import LOWERING, build_select_swap_lookup
 from research.oracle_cost.check_alias_leaf import check_lookup
 from research.oracle_cost.check_lowdepth import run as run_leaf, EDGE, MASK
@@ -54,13 +66,27 @@ from research.oracle_cost.step4_lookup_exp import INV_LN2
 from research.oracle_cost.step4_exp_splice import LN2
 
 ROOT = Path(__file__).resolve().parents[2]
-PREFIX = ROOT / "results/limitation_program_20261001/A02_BM_native_financial_bridge_run002/raw_log_prefix_envelopes.json"
+PREFIX = (
+    ROOT
+    / "results/limitation_program_20261001/A02_BM_native_financial_bridge_run002/raw_log_prefix_"
+    "envelopes.json"
+)
 W, FB = 72, 40
 F = 1 << FB
 TOP = 1 << W
-CHUNKS = (("exp_hi", 14, 26, 4), ("exp_mid", 13, 13, 4), ("exp_lo", 13, 0, 4))  # name, bits, shift, s_bits
-OLD = dict(common=28930064714, idio=35431948387, drift=-317166816, initial=5063438167381,
-           clip_lo=-12193974156573, clip_hi=9145480617430)
+CHUNKS = (
+    ("exp_hi", 14, 26, 4),
+    ("exp_mid", 13, 13, 4),
+    ("exp_lo", 13, 0, 4),
+)  # name, bits, shift, s_bits
+OLD = dict(
+    common=28930064714,
+    idio=35431948387,
+    drift=-317166816,
+    initial=5063438167381,
+    clip_lo=-12193974156573,
+    clip_hi=9145480617430,
+)
 
 
 def signed(v):
@@ -68,10 +94,15 @@ def signed(v):
 
 
 def model_values():
-    """Exact model values (mpmath, 80 digits) of the log-chain constants, in units of 1 (not 2^-40)."""
+    """Exact model values (mpmath, 80 digits) of the log-chain constants, in units of 1 (not
+    2^-40)."""
     mp.dps = 80
-    return dict(common=mpf("0.3") * sqrt(mpf("0.4") / 52), idio=mpf("0.3") * sqrt(mpf("0.6") / 52),
-                drift=mpf(-3) / 10400, initial=log(100))
+    return dict(
+        common=mpf("0.3") * sqrt(mpf("0.4") / 52),
+        idio=mpf("0.3") * sqrt(mpf("0.6") / 52),
+        drift=mpf(-3) / 10400,
+        initial=log(100),
+    )
 
 
 def new_constants():
@@ -91,16 +122,25 @@ def new_constants():
     rep, new = {}, {}
     for name, v in exact.items():
         old_lit = int(nint(v * F))
-        assert old_lit == OLD[name], (name, old_lit, OLD[name])  # the archived literal is round(v 2^40)
+        assert old_lit == OLD[name], (
+            name,
+            old_lit,
+            OLD[name],
+        )  # the archived literal is round(v 2^40)
         scaled = v * F / ln2
         lit = int(nint(scaled))
         tie = abs(abs(scaled - lit) - mpf("0.5"))
         assert tie > mpf(10) ** -20, f"{name}: too close to a rounding tie"
         err_log = abs(ln2 * lit / F - v)  # natural-log domain literal error
         new[name] = lit
-        rep[name] = dict(old=OLD[name], new=lit, log_domain_error_upper=float(err_log * (1 + mpf(10) ** -20)),
-                         log_domain_error_upper_text=mp.nstr(err_log * (1 + mpf(10) ** -20), 30))
-    # clip bounds: the old literals are round(-16 ln2 2^40) and round(12 ln2 2^40) (checked); base 2 makes them exact
+        rep[name] = dict(
+            old=OLD[name],
+            new=lit,
+            log_domain_error_upper=float(err_log * (1 + mpf(10) ** -20)),
+            log_domain_error_upper_text=mp.nstr(err_log * (1 + mpf(10) ** -20), 30),
+        )
+    # clip bounds: the old literals are round(-16 ln2 2^40) and round(12 ln2 2^40) (checked); base 2
+    # makes them exact
     for name, mult in (("clip_lo", -16), ("clip_hi", 12)):
         assert int(nint(mult * ln2 * F)) == OLD[name], name
         new[name] = mult * F
@@ -126,8 +166,12 @@ def rounded(exact):
         assert tie > mpf(10) ** -30, "a table value is too close to a rounding tie"
         assert min(ints) >= 0
         out[name] = ints
-        rep[name] = dict(entries=len(ints), max_value=max(ints), max_value_bits=max(ints).bit_length(),
-                         max_rounding_error=float(err))
+        rep[name] = dict(
+            entries=len(ints),
+            max_value=max(ints),
+            max_value_bits=max(ints).bit_length(),
+            max_rounding_error=float(err),
+        )
     return out, rep
 
 
@@ -139,7 +183,8 @@ def evaluate_w(f, tab):
 
 
 def error_bound(exact, tab):
-    """Worst case over all f in [0, 2^40): |w - 2^40 2^(f/2^40)| / 2^40 (the exact value is >= 2^40)."""
+    """Worst case over all f in [0, 2^40): |w - 2^40 2^(f/2^40)| / 2^40 (the exact value is >=
+    2^40)."""
     mp.dps = 60
     eps = {k: max(abs(v - i) for v, i in zip(exact[k], tab[k])) for k in exact}
     e2m = max(tab["exp_mid"]) / mpf(F)
@@ -153,15 +198,21 @@ def error_bound(exact, tab):
     # w = v + floor(v E3/F) vs W* = V* (1 + C/F): |v - V*| (1 + E3/F) + V* |E3 - C| / F + 1 (floor)
     dw = dv * (1 + e3m) + v_star_top * eps["exp_lo"] / F + 1
     alpha = dw / F * (1 + mpf(10) ** -20)
-    return dict(abs_error_ulp_upper=float(dw), alpha_upper=float(alpha), alpha_upper_text=mp.nstr(alpha, 30),
-                v_top=float(v_top), table_rounding={k: float(v) for k, v in eps.items()})
+    return dict(
+        abs_error_ulp_upper=float(dw),
+        alpha_upper=float(alpha),
+        alpha_upper_text=mp.nstr(alpha, 30),
+        v_top=float(v_top),
+        table_rounding={k: float(v) for k, v in eps.items()},
+    )
 
 
 def sampled(tab, n=200000, seed=7):
     mp.dps = 40
     rnd = random.Random(seed)
-    pts = [0, 1, F - 1, F - 2, (1 << 26) - 1, 1 << 26, (1 << 13) - 1, 1 << 13, F >> 1] + \
-          [rnd.randrange(F) for _ in range(n)]
+    pts = [0, 1, F - 1, F - 2, (1 << 26) - 1, 1 << 26, (1 << 13) - 1, 1 << 13, F >> 1] + [
+        rnd.randrange(F) for _ in range(n)
+    ]
     worst = mpf(0)
     for f in pts:
         want = F * mpf(2) ** (mpf(f) / F)
@@ -178,52 +229,92 @@ def build_lookup_leaves(tab, leaves_dir):
         gates, qubits, args, outs, _ = build_select_swap_lookup(rows, q, s, (bits,))
         assert hashlib.sha256(gates.tobytes()).hexdigest() == rep["gate_sha256"]
         params = dict(table=name, bits=q)
-        spec = dict(op="lookup", width=W, fraction_bits=FB, params=params, table=rows, lowering=LOWERING)
+        spec = dict(
+            op="lookup", width=W, fraction_bits=FB, params=params, table=rows, lowering=LOWERING
+        )
         key = spec_key(spec)
         np.save(leaves_dir / f"{key}.npy", gates)
         cost = _native_cost(gates, qubits, False)
-        entry = dict(key=key, op="lookup", params=params, args=[a.tolist() for a in args],
-                     outs=[o.tolist() for o in outs], resources=dict(cost, qubits=int(qubits)), gate_file=f"{key}.npy",
-                     sha256=hashlib.sha256((leaves_dir / f"{key}.npy").read_bytes()).hexdigest(),
-                     table_bits=len(rows) * W, oracle_cost_lowering=LOWERING,
-                     oracle_cost_check=dict(rep, s_bits=s, data_bits=bits))
+        entry = dict(
+            key=key,
+            op="lookup",
+            params=params,
+            args=[a.tolist() for a in args],
+            outs=[o.tolist() for o in outs],
+            resources=dict(cost, qubits=int(qubits)),
+            gate_file=f"{key}.npy",
+            sha256=hashlib.sha256((leaves_dir / f"{key}.npy").read_bytes()).hexdigest(),
+            table_bits=len(rows) * W,
+            oracle_cost_lowering=LOWERING,
+            oracle_cost_check=dict(rep, s_bits=s, data_bits=bits),
+        )
         (leaves_dir / f"{key}.json").write_text(json.dumps(entry))
         out[name] = dict(key=key, rows=rows, check=rep, ccx=int(cost["ccx"]), qubits=int(qubits))
     return out
 
 
 def wallace_cmul(lib, leaves_dir, c, n=300, seed=11):
-    """Library default cmul leaf for c (the validator's entry) plus the checked Wallace lowering of the same map."""
+    """Library default cmul leaf for c (the validator's entry) plus the checked Wallace lowering of
+    the same map."""
     base_key, base = lib.get(dict(op="cmul", args=[], params=dict(c=c), out=[]))
     base_gates = np.load(leaves_dir / base["gate_file"])
     p, args, outs = LD.build_wallace_constant_multiplier(W, FB, c)
     gates = array_gates(p)
     args, outs = [list(map(int, a)) for a in args], [list(map(int, o)) for o in outs]
-    assert [len(a) for a in args] == [len(a) for a in base["args"]] and len(outs[0]) == len(base["outs"][0])
+    assert [len(a) for a in args] == [len(a) for a in base["args"]] and len(outs[0]) == len(
+        base["outs"][0]
+    )
     r = random.Random(seed)
-    rows = [[e] for e in EDGE] + [[r.getrandbits(W)] for _ in range(n)] + \
-           [[int(r.uniform(-8, 8) * 2 ** 40) & MASK] for _ in range(n // 4)]
+    rows = (
+        [[e] for e in EDGE]
+        + [[r.getrandbits(W)] for _ in range(n)]
+        + [[int(r.uniform(-8, 8) * 2**40) & MASK] for _ in range(n // 4)]
+    )
     for i, words in enumerate(rows):
         init = [0, MASK, r.getrandbits(W)][i % 3]
         new, dirty, back = run_leaf(gates, p.qubits, args, outs, words, init)
-        old, old_dirty, old_back = run_leaf(base_gates, base["resources"]["qubits"], base["args"], base["outs"],
-                                            words, init)
+        old, old_dirty, old_back = run_leaf(
+            base_gates, base["resources"]["qubits"], base["args"], base["outs"], words, init
+        )
         want = init ^ ((signed(words[0]) * c >> FB) & MASK)
         assert new == old, ("differs from library leaf", c, words)
         assert new[1] == want and new[0] == words, ("differs from reference", c, words)
         assert not dirty and back and not old_dirty and old_back
-    spec = dict(op="cmul", params=dict(c=c), oracle_cost_lowering=LD.LOWERING,
-                oracle_cost_label=f"cmul-wallace-{c}", replaces=base_key)
-    key = hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:20]
+    spec = dict(
+        op="cmul",
+        params=dict(c=c),
+        oracle_cost_lowering=LD.LOWERING,
+        oracle_cost_label=f"cmul-wallace-{c}",
+        replaces=base_key,
+    )
+    key = hashlib.sha256(
+        json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()[:20]
     np.save(leaves_dir / f"{key}.npy", gates)
     cost = _native_cost(gates, p.qubits, False)
-    entry = dict(base, key=key, spec=spec, resources=dict(base["resources"], qubits=p.qubits,
-                                                          **{k: v for k, v in cost.items() if k in base["resources"]}),
-                 gate_file=f"{key}.npy", sha256=hashlib.sha256((leaves_dir / f"{key}.npy").read_bytes()).hexdigest(),
-                 args=args, outs=outs)
+    entry = dict(
+        base,
+        key=key,
+        spec=spec,
+        resources=dict(
+            base["resources"],
+            qubits=p.qubits,
+            **{k: v for k, v in cost.items() if k in base["resources"]},
+        ),
+        gate_file=f"{key}.npy",
+        sha256=hashlib.sha256((leaves_dir / f"{key}.npy").read_bytes()).hexdigest(),
+        args=args,
+        outs=outs,
+    )
     (leaves_dir / f"{key}.json").write_text(json.dumps(entry))
-    check = dict(ok=True, cases=len(rows), qubits=p.qubits, ccx=int((gates[:, 0] == 3).sum()),
-                 base_ccx=int(base["resources"]["ccx"]), gate_sha256=hashlib.sha256(gates.tobytes()).hexdigest())
+    check = dict(
+        ok=True,
+        cases=len(rows),
+        qubits=p.qubits,
+        ccx=int((gates[:, 0] == 3).sum()),
+        base_ccx=int(base["resources"]["ccx"]),
+        gate_sha256=hashlib.sha256(gates.tobytes()).hexdigest(),
+    )
     return key, base_key, check
 
 
@@ -258,7 +349,9 @@ def main(step_dir, out, cap):
             continue
         x = n["args"][0]
         (b0,) = consumers[n["out"][0]]
-        assert nodes[b0]["op"] == "bits" and nodes[b0]["params"] == dict(shift=40, width=72, signed=True)
+        assert nodes[b0]["op"] == "bits" and nodes[b0]["params"] == dict(
+            shift=40, width=72, signed=True
+        )
         k = nodes[b0]["out"][0]
         b1 = [j for j in consumers[k] if nodes[j]["op"] == "bits"]
         sh = [j for j in consumers[k] if nodes[j]["op"] == "shift"]
@@ -277,7 +370,20 @@ def main(step_dir, out, cap):
         lo = chunk[(0, 13)]
         lo_uses = sorted(consumers[nodes[lo]["out"][0]])
         assert len(lo_uses) == 1 and nodes[lo_uses[0]]["op"] == "mul"
-        exps.append(dict(x=x, inv=i, b0=b0, b1=b1[0], cm2=cm2, sub=sub, rp=rp, chunk=chunk, lo=lo, lo_mul=lo_uses[0]))
+        exps.append(
+            dict(
+                x=x,
+                inv=i,
+                b0=b0,
+                b1=b1[0],
+                cm2=cm2,
+                sub=sub,
+                rp=rp,
+                chunk=chunk,
+                lo=lo,
+                lo_mul=lo_uses[0],
+            )
+        )
     assert len(exps) == 416
 
     # --- the rescaled constants and coefficients, and the log chain they feed
@@ -289,12 +395,23 @@ def main(step_dir, out, cap):
         for name in ("drift", "initial", "clip_lo", "clip_hi"):
             if sv == OLD[name]:
                 const_nodes.setdefault(name, []).append(i)
-    assert {k: len(v) for k, v in const_nodes.items()} == dict(drift=1, initial=1, clip_lo=1, clip_hi=1), const_nodes
-    cmul_nodes = {name: [i for i, n in enumerate(nodes) if n["op"] == "cmul" and n["params"]["c"] == OLD[name]]
-                  for name in ("common", "idio")}
+    assert {k: len(v) for k, v in const_nodes.items()} == dict(
+        drift=1, initial=1, clip_lo=1, clip_hi=1
+    ), const_nodes
+    cmul_nodes = {
+        name: [
+            i for i, n in enumerate(nodes) if n["op"] == "cmul" and n["params"]["c"] == OLD[name]
+        ]
+        for name in ("common", "idio")
+    }
     assert len(cmul_nodes["common"]) == 52 and len(cmul_nodes["idio"]) == 416
-    inv_set = {e["inv"] for e in exps} | {e["sub"] for e in exps}  # the exps read x only through these
-    chain, stack = set(), [i for v in list(const_nodes.values()) + list(cmul_nodes.values()) for i in v]
+    inv_set = {e["inv"] for e in exps} | {
+        e["sub"] for e in exps
+    }  # the exps read x only through these
+    chain, stack = (
+        set(),
+        [i for v in list(const_nodes.values()) + list(cmul_nodes.values()) for i in v],
+    )
     while stack:
         i = stack.pop()
         if i in chain:
@@ -370,7 +487,12 @@ def main(step_dir, out, cap):
                 fresh = ("l1", "lo", i)
                 n["out"], call["out"] = [("l1", "addr", i)], [("l1", "addr", i)]
                 put(n, call)
-                node = dict(op="lookup", args=[("l1", "addr", i)], params=dict(table="exp_lo", bits=13), out=[fresh])
+                node = dict(
+                    op="lookup",
+                    args=[("l1", "addr", i)],
+                    params=dict(table="exp_lo", bits=13),
+                    out=[fresh],
+                )
                 put(node, dict(leaf=lookups["exp_lo"]["key"], args=list(node["args"]), out=[fresh]))
                 lo_word[addr] = fresh
                 continue
@@ -402,20 +524,48 @@ def main(step_dir, out, cap):
     removed_ops = defaultdict(int)
     for i in removed:
         removed_ops[nodes[i]["op"]] += 1
-    proofs = dict(constants=crep, log_chain_ops=dict(chain_ops), tables=table_rep, error=err, sampled=samp,
-                  lookup_leaves={k: dict(key=v["key"], ccx=v["ccx"], qubits=v["qubits"],
-                                         toffoli_depth=v["check"]["toffoli_depth"]) for k, v in lookups.items()},
-                  wallace_cmul=cm_check)
-    meta = dict(lever=1, method="base-2 exponential, 1/ln2 folded into the log-price constants", proofs=proofs)
-    new_target = dict(target, nodes=new_nodes, inputs=[n["out"][0] for n in inputs],
-                      outputs={k: r_(v) for k, v in target["outputs"].items()},
-                      tables=dict(target["tables"], **{k: v["rows"] for k, v in lookups.items()}),
-                      oracle_cost_lever1=dict(meta, removed_ops=removed_ops))
+    proofs = dict(
+        constants=crep,
+        log_chain_ops=dict(chain_ops),
+        tables=table_rep,
+        error=err,
+        sampled=samp,
+        lookup_leaves={
+            k: dict(
+                key=v["key"],
+                ccx=v["ccx"],
+                qubits=v["qubits"],
+                toffoli_depth=v["check"]["toffoli_depth"],
+            )
+            for k, v in lookups.items()
+        },
+        wallace_cmul=cm_check,
+    )
+    meta = dict(
+        lever=1,
+        method="base-2 exponential, 1/ln2 folded into the log-price constants",
+        proofs=proofs,
+    )
+    new_target = dict(
+        target,
+        nodes=new_nodes,
+        inputs=[n["out"][0] for n in inputs],
+        outputs={k: r_(v) for k, v in target["outputs"].items()},
+        tables=dict(target["tables"], **{k: v["rows"] for k, v in lookups.items()}),
+        oracle_cost_lever1=dict(meta, removed_ops=removed_ops),
+    )
     rand = sum(n["params"]["bits"] for n in inputs)
-    new_source = dict(source, values=len(ren), inputs=inputs, outputs=new_target["outputs"], forward_calls=new_calls,
-                      library=str(leaves_dir), library_workspace_relative=str(leaves_dir),
-                      library_keys=sorted({c["leaf"] for c in new_calls}),
-                      resources=dict(source["resources"], random_hadamards=rand))
+    new_source = dict(
+        source,
+        values=len(ren),
+        inputs=inputs,
+        outputs=new_target["outputs"],
+        forward_calls=new_calls,
+        library=str(leaves_dir),
+        library_workspace_relative=str(leaves_dir),
+        library_keys=sorted({c["leaf"] for c in new_calls}),
+        resources=dict(source["resources"], random_hadamards=rand),
+    )
     (out / "target.json").write_text(json.dumps(new_target))
     (out / "source.json").write_text(json.dumps(new_source))
     (out / "replacements.json").write_text(json.dumps(mapping, indent=1))
@@ -423,20 +573,46 @@ def main(step_dir, out, cap):
         schedule = V7.make_compact_schedule(new_target, new_source, cap)
     (out / "schedule_capped.json").write_text(json.dumps(schedule))
     from research.oracle_cost.step2_reflection import make_tree_reflection
+
     C.make_reflection = make_tree_reflection
     fin, _, tof = C.financial(new_source, new_target, schedule)
     u2 = json.loads((C11_OUT / "u2_selector_gates.json").read_text())
     it, _ = C.compose(fin, np.asarray(u2["gates"], dtype=np.int32), u2["qubits"], rand + 53)
     supply = 4 * it["ccx"] / 1e5
-    res = dict(schema="oracle-cost-lever1-base2-v1", cap=cap, removed_ops=removed_ops, random_bits=rand,
-               batches=len(schedule["groups"]), schedule_resources=schedule["resources"], financial=fin,
-               iterate=it, window_m_depth_only=window_m(it["toffoli_depth"]), supply_depth=supply,
-               window_m=window_m(max(it["toffoli_depth"], supply)), leaf_toffoli_depth=tof, base=str(step_dir),
-               **meta)
+    res = dict(
+        schema="oracle-cost-lever1-base2-v1",
+        cap=cap,
+        removed_ops=removed_ops,
+        random_bits=rand,
+        batches=len(schedule["groups"]),
+        schedule_resources=schedule["resources"],
+        financial=fin,
+        iterate=it,
+        window_m_depth_only=window_m(it["toffoli_depth"]),
+        supply_depth=supply,
+        window_m=window_m(max(it["toffoli_depth"], supply)),
+        leaf_toffoli_depth=tof,
+        base=str(step_dir),
+        **meta,
+    )
     (out / "step4_splice.json").write_text(json.dumps(res, indent=1, sort_keys=True, default=int))
-    print(json.dumps(dict(cap=cap, removed=removed_ops, fin_tof=fin["toffoli_depth"], it_tof=it["toffoli_depth"],
-                          it_ccx=it["ccx"], supply=supply, qubits=schedule["resources"]["logical_qubits"],
-                          batches=len(schedule["groups"]), window_m=res["window_m"]), indent=1, default=int))
+    print(
+        json.dumps(
+            dict(
+                cap=cap,
+                removed=removed_ops,
+                fin_tof=fin["toffoli_depth"],
+                it_tof=it["toffoli_depth"],
+                it_ccx=it["ccx"],
+                supply=supply,
+                qubits=schedule["resources"]["logical_qubits"],
+                batches=len(schedule["groups"]),
+                window_m=res["window_m"],
+            ),
+            indent=1,
+            default=int,
+        )
+    )
 
 
 if __name__ == "__main__":

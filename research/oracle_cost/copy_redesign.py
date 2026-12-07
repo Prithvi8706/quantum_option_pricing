@@ -1,20 +1,33 @@
-"""Copies charged, redesign and regroup (branch oracle-cost, Dec 7): rebuild the binding leaves, re-batch, price M.
+"""Copies charged, redesign and regroup (branch oracle-cost, Dec 7): rebuild the binding leaves,
+re-batch, price M.
 
-Input: the cut-3-removed lever 1+2+4+5 build (step 5 plain leaves, step 6 measured-uncompute library and assembly).
-  1. Leaves: each add, sub, lt, mul, Wallace cmul, shift and lookup leaf of the build is first rebuilt with its
-     original builder, and the rebuild must equal the stored step 5 gate list exactly (so the builder and its
-     parameters are known). The copy_leaves builder then makes the new list on the same argument and output wires.
-     Check, old against new, on lanes: random words (and, for lookups, every address at once) with dirty outputs;
-     arguments and outputs equal, every private wire of both lists back to 0. Then the step 6 measured-uncompute
+Input: the cut-3-removed lever 1+2+4+5 build (step 5 plain leaves, step 6 measured-uncompute library
+and assembly).
+  1. Leaves: each add, sub, lt, mul, Wallace cmul, shift and lookup leaf of the build is first
+  rebuilt with its
+     original builder, and the rebuild must equal the stored step 5 gate list exactly (so the
+     builder and its
+     parameters are known). The copy_leaves builder then makes the new list on the same argument and
+     output wires.
+     Check, old against new, on lanes: random words (and, for lookups, every address at once) with
+     dirty outputs;
+     arguments and outputs equal, every private wire of both lists back to 0. Then the step 6
+     measured-uncompute
      rewrite, its static proof and its lane check, exactly as step6_mbu.rewrite_library.
-  2. Unlookup leaves (lever 2) rebuilt with the in-place decoder; unlookup's static proof and exhaustive lane proof.
-  3. Batches: the step 5 critical-path batching (step5_schedule.make_schedule, same qubit cap, same validators),
-     run with each pricing model's own leaf weights (forward + inverse depth). Every schedule is priced under every
-     model with copy_charged's per-leaf schedules, batch argument fan-out and selector / reflection, and M follows
+  2. Unlookup leaves (lever 2) rebuilt with the in-place decoder; unlookup's static proof and
+  exhaustive lane proof.
+  3. Batches: the step 5 critical-path batching (step5_schedule.make_schedule, same qubit cap, same
+  validators),
+     run with each pricing model's own leaf weights (forward + inverse depth). Every schedule is
+     priced under every
+     model with copy_charged's per-leaf schedules, batch argument fan-out and selector / reflection,
+     and M follows
      from max(iterate depth, T supply depth) as before.
 Writes a step-6-style directory per schedule (lever_replay reads it) and copy_redesign.json.
-Run: python -m research.oracle_cost.copy_redesign <step5_dir> <step6_mbu_dir> <step6_asm_dir> <unlookup_dir> <out_dir>
+Run: python -m research.oracle_cost.copy_redesign <step5_dir> <step6_mbu_dir> <step6_asm_dir>
+<unlookup_dir> <out_dir>
 """
+
 import hashlib
 import json
 import random
@@ -26,13 +39,13 @@ import numpy as np
 
 from research.controlled_source_completion.primitives import array_gates
 from research.limitation_program_20261001.checkpoint_circuit import _native_cost
-from research.oracle_cost import alias_leaf as AL
-from research.oracle_cost import copy_leaves as CL
-from research.oracle_cost import lowdepth_leaves as LD
-from research.oracle_cost import step4_narrow as S4
-from research.oracle_cost import step5_schedule as S5S
-from research.oracle_cost import step6_mbu as M
-from research.oracle_cost import unlookup as UL
+from research.oracle_cost import alias_leaf as AL  # noqa: N812
+from research.oracle_cost import copy_leaves as CL  # noqa: N812
+from research.oracle_cost import lowdepth_leaves as LD  # noqa: N812
+from research.oracle_cost import step4_narrow as S4  # noqa: N812
+from research.oracle_cost import step5_schedule as S5S  # noqa: N812
+from research.oracle_cost import step6_mbu as M  # noqa: N812
+from research.oracle_cost import unlookup as UL  # noqa: N812
 from research.oracle_cost.copy_charged import MODES, all_modes, fanout_layers
 from research.oracle_cost.lever_replay import CZC, MX
 from research.oracle_cost.step2_reflection import make_tree_reflection
@@ -48,11 +61,16 @@ def plain(p):
 
 
 def builders(entry, target, stored):
-    """(label, old gates, new gates, new qubits, new args, new outs) or None when the leaf is not redesigned."""
+    """(label, old gates, new gates, new qubits, new args, new outs) or None when the leaf is not
+    redesigned."""
     op, contract = entry["op"], entry.get("input_contract") or {}
-    if (entry.get("spec") or {}).get("lowering") in ("oracle-cost-topbit-lt-v1", "oracle-cost-allflags-v1",
-                                                     "oracle-cost-clip-v1"):
-        return None  # tail_cuts leaves: built in place already (copy_leaves.build_prefix_lt_ip, AND tree)
+    if (entry.get("spec") or {}).get("lowering") in (
+        "oracle-cost-topbit-lt-v1",
+        "oracle-cost-allflags-v1",
+        "oracle-cost-clip-v1",
+    ):
+        # tail_cuts leaves: built in place already (copy_leaves.build_prefix_lt_ip, AND tree)
+        return None
     if op in ("add", "sub", "lt") and "signed_narrow_bits" in contract:
         w = contract["signed_narrow_bits"]
         if op == "lt":
@@ -82,15 +100,29 @@ def builders(entry, target, stored):
             if np.array_equal(g_old, stored):
                 break
         else:
-            raise AssertionError(f"lookup {entry['key']}: no select-swap build reproduces the stored leaf")
+            raise AssertionError(
+                f"lookup {entry['key']}: no select-swap build reproduces the stored leaf"
+            )
         g_new, qn, args, outs, _ = CL.build_select_swap_lookup_ip(rows, q, s, tuple(col_bits))
-        return (f"lookup-{entry['params']['table']}-q{q}-s{s}", g_old, g_new.astype(np.int32), int(qn),
-                [list(map(int, a)) for a in args], [list(map(int, o)) for o in outs])
+        return (
+            f"lookup-{entry['params']['table']}-q{q}-s{s}",
+            g_old,
+            g_new.astype(np.int32),
+            int(qn),
+            [list(map(int, a)) for a in args],
+            [list(map(int, o)) for o in outs],
+        )
     else:
         return None
     (po, _, _), (pn, args, outs) = old, new
-    return (label, plain(po), plain(pn), int(pn.qubits), [list(map(int, a)) for a in args],
-            [list(map(int, o)) for o in outs])
+    return (
+        label,
+        plain(po),
+        plain(pn),
+        int(pn.qubits),
+        [list(map(int, a)) for a in args],
+        [list(map(int, o)) for o in outs],
+    )
 
 
 def run_lanes(gates, qubits, init, full):
@@ -110,8 +142,10 @@ def run_lanes(gates, qubits, init, full):
 
 
 def equivalence(entry, g_old, q_old, g_new, q_new, seed):
-    """Old and new plain lists on the same lanes: arguments and outputs equal, every private wire of both back to 0.
-    Lookups: one lane per address (all 2^q at once), higher address bits random. Others: SHOTS random lanes, lane 0
+    """Old and new plain lists on the same lanes: arguments and outputs equal, every private wire of
+    both back to 0.
+    Lookups: one lane per address (all 2^q at once), higher address bits random. Others: SHOTS
+    random lanes, lane 0
     all zero, lane 1 all one, outputs dirty random."""
     rng = random.Random(seed)
     io = sorted({w for reg in entry["args"] + entry["outs"] for w in reg})
@@ -140,8 +174,14 @@ def equivalence(entry, g_old, q_old, g_new, q_new, seed):
     clean_old = not any(v for w, v in enumerate(a) if w not in io_set)
     clean_new = not any(v for w, v in enumerate(b) if w not in io_set)
     args_back = all(b[w] == init[w] for reg in entry["args"] for w in reg)
-    return dict(lanes=lanes, io_equal=ok_io, old_private_clean=clean_old, new_private_clean=clean_new,
-                args_restored=args_back, ok=ok_io and clean_old and clean_new and args_back)
+    return dict(
+        lanes=lanes,
+        io_equal=ok_io,
+        old_private_clean=clean_old,
+        new_private_clean=clean_new,
+        args_restored=args_back,
+        ok=ok_io and clean_old and clean_new and args_back,
+    )
 
 
 def mbu_leaf(entry, gates, qubits, dst, extra):
@@ -149,25 +189,43 @@ def mbu_leaf(entry, gates, qubits, dst, extra):
     io = M.leaf_io(entry)
     new, qn, stats = M.transform(gates, qubits, io)
     proof = M.static_check(new, qn, io, ref=(gates, qubits))
-    assert proof["mbu_proved"] == stats["mbu"] and proof["unproved_clean_wires"] == 0, (entry["key"], proof)
+    assert proof["mbu_proved"] == stats["mbu"] and proof["unproved_clean_wires"] == 0, (
+        entry["key"],
+        proof,
+    )
     assert proof["io_wires_differing"] == 0, (entry["key"], proof)
     checks = [M.lane_check(gates, new, qubits, qn, io, 1000 * s + 7) for s in (1, 2)]
     assert all(c["ok"] for c in checks), (entry["key"], checks)
     np.save(dst / entry["gate_file"], new)
     r = dict(_native_cost(gates, qubits, False), qubits=int(qubits))
-    r.update(qubits=qn, source_gates=len(new), x=int((new[:, 0] == 1).sum()), cx=int((new[:, 0] == 2).sum()),
-             ccx=stats["ccx_mbu"], t_count=7 * stats["ccx_mbu"],
-             clifford_cx=int((new[:, 0] == 2).sum()) + 6 * stats["ccx_mbu"], clifford_h=2 * stats["ccx_mbu"],
-             mbu=stats["mbu"])
+    r.update(
+        qubits=qn,
+        source_gates=len(new),
+        x=int((new[:, 0] == 1).sum()),
+        cx=int((new[:, 0] == 2).sum()),
+        ccx=stats["ccx_mbu"],
+        t_count=7 * stats["ccx_mbu"],
+        clifford_cx=int((new[:, 0] == 2).sum()) + 6 * stats["ccx_mbu"],
+        clifford_h=2 * stats["ccx_mbu"],
+        mbu=stats["mbu"],
+    )
     if stats["mbu"]:
         from research.controlled_source_completion.primitives import gate_resources
+
         _, td, cd = gate_resources(new[new[:, 0] != M.MBU], qn)
-        r.update(t_depth=int(td), clifford_t_depth=int(cd),
-                 schedule="exact seven-T Toffoli; measured uncompute (kind 7, zero T); all-to-all ASAP")
+        r.update(
+            t_depth=int(td),
+            clifford_t_depth=int(cd),
+            schedule="exact seven-T Toffoli; measured uncompute (kind 7, zero T); all-to-all ASAP",
+        )
     plain_sha = hashlib.sha256(gates.tobytes()).hexdigest()
-    out = dict(entry, resources=r, sha256=hashlib.sha256((dst / entry["gate_file"]).read_bytes()).hexdigest(),
-               oracle_cost_step6=dict(stats, static=proof, lanes=checks, original_sha256=plain_sha),
-               oracle_cost_copies=extra)
+    out = dict(
+        entry,
+        resources=r,
+        sha256=hashlib.sha256((dst / entry["gate_file"]).read_bytes()).hexdigest(),
+        oracle_cost_step6=dict(stats, static=proof, lanes=checks, original_sha256=plain_sha),
+        oracle_cost_copies=extra,
+    )
     (dst / f"{entry['key']}.json").write_text(json.dumps(out))
     return out
 
@@ -183,12 +241,27 @@ def unlookup_leaf(entry, target, dst):
     assert qn <= entry["resources"]["qubits"], (entry["key"], qn, entry["resources"]["qubits"])
     k = entry["key"]
     np.save(dst / f"{k}.npy", gates)
-    e = dict(key=k, forward_leaf=k, op="unlookup", params=entry["params"], args=entry["args"], outs=entry["outs"],
-             col_bits=col_bits, qubits=int(qn), ccx=int((gates[:, 0] == 3).sum()),
-             toffoli_depth=int(UL.depth(gates.tolist(), qn)), mbu=int((gates[:, 0] == M.MBU).sum()),
-             mx=int((gates[:, 0] == MX).sum()), czc=int((gates[:, 0] == CZC).sum()), h=info["h"], l=info["l"],
-             sha256=hashlib.sha256((dst / f"{k}.npy").read_bytes()).hexdigest(), static=proof, lanes=lanes_rep,
-             decoder="copy_leaves.decoder_rows_ip (low child in place)")
+    e = dict(
+        key=k,
+        forward_leaf=k,
+        op="unlookup",
+        params=entry["params"],
+        args=entry["args"],
+        outs=entry["outs"],
+        col_bits=col_bits,
+        qubits=int(qn),
+        ccx=int((gates[:, 0] == 3).sum()),
+        toffoli_depth=int(UL.depth(gates.tolist(), qn)),
+        mbu=int((gates[:, 0] == M.MBU).sum()),
+        mx=int((gates[:, 0] == MX).sum()),
+        czc=int((gates[:, 0] == CZC).sum()),
+        h=info["h"],
+        l=info["l"],
+        sha256=hashlib.sha256((dst / f"{k}.npy").read_bytes()).hexdigest(),
+        static=proof,
+        lanes=lanes_rep,
+        decoder="copy_leaves.decoder_rows_ip (low child in place)",
+    )
     (dst / f"{k}.json").write_text(json.dumps(e, default=int))
     return e, gates
 
@@ -222,15 +295,25 @@ def price(source, schedule, fwd, inv, fwd_ccx, inv_ccx, sel, ref, extra_ccx):
     out = {}
     for m in MODES:
         it = fin[m] + 2 * sel[m] + 1 + ref[m]
-        out[m] = dict(financial=fin[m], batch_fanout_layers=fan[m], selector=sel[m], reflection=ref[m], iterate=it,
-                      supply_depth=supply, d_eff=max(it, supply), m_step7=UL.m_step7(max(it, supply)),
-                      binds="supply" if supply > it else "depth")
+        out[m] = dict(
+            financial=fin[m],
+            batch_fanout_layers=fan[m],
+            selector=sel[m],
+            reflection=ref[m],
+            iterate=it,
+            supply_depth=supply,
+            d_eff=max(it, supply),
+            m_step7=UL.m_step7(max(it, supply)),
+            binds="supply" if supply > it else "depth",
+        )
     return out, it_ccx
 
 
 def main(s5_dir, mbu_dir, asm_dir, ul_dir, out):
     sys.set_int_max_str_digits(0)
-    s5_dir, mbu_dir, asm_dir, ul_dir, out = (Path(x).resolve() for x in (s5_dir, mbu_dir, asm_dir, ul_dir, out))
+    s5_dir, mbu_dir, asm_dir, ul_dir, out = (
+        Path(x).resolve() for x in (s5_dir, mbu_dir, asm_dir, ul_dir, out)
+    )
     out.mkdir(parents=True, exist_ok=False)
     lib, uld = out / "leaves", out / "unlookup"
     lib.mkdir()
@@ -251,24 +334,39 @@ def main(s5_dir, mbu_dir, asm_dir, ul_dir, out):
         if b is None:
             continue
         label, g_old, g_new, q_new, args, outs = b
-        assert np.array_equal(g_old, stored), f"{k}: original builder does not reproduce the stored leaf"
+        assert np.array_equal(g_old, stored), (
+            f"{k}: original builder does not reproduce the stored leaf"
+        )
         assert args == e5["args"] and outs == e5["outs"], f"{k}: argument or output wires moved"
         t0 = time.time()
         eq = [equivalence(e5, g_old, e5["resources"]["qubits"], g_new, q_new, s) for s in (5, 6)]
         assert all(x["ok"] for x in eq), (k, eq)
         old6 = json.loads((mbu_dir / "leaves" / f"{k}.json").read_text())
-        extra = dict(builder=label, old_plain_sha256=e5["sha256"], equivalence=eq,
-                     old_plain=dict(gates=len(g_old), ccx=int((g_old[:, 0] == 3).sum()),
-                                    qubits=e5["resources"]["qubits"]),
-                     new_plain=dict(gates=len(g_new), ccx=int((g_new[:, 0] == 3).sum()), qubits=q_new),
-                     old_mbu=dict(ccx=old6["resources"]["ccx"], qubits=old6["resources"]["qubits"]))
+        extra = dict(
+            builder=label,
+            old_plain_sha256=e5["sha256"],
+            equivalence=eq,
+            old_plain=dict(
+                gates=len(g_old),
+                ccx=int((g_old[:, 0] == 3).sum()),
+                qubits=e5["resources"]["qubits"],
+            ),
+            new_plain=dict(gates=len(g_new), ccx=int((g_new[:, 0] == 3).sum()), qubits=q_new),
+            old_mbu=dict(ccx=old6["resources"]["ccx"], qubits=old6["resources"]["qubits"]),
+        )
         e = mbu_leaf(e5, g_new, q_new, lib, extra)
-        report[k] = dict(op=e5["op"], builder=label, seconds=round(time.time() - t0, 1),
-                         ccx_mbu=(old6["resources"]["ccx"], e["resources"]["ccx"]),
-                         qubits=(old6["resources"]["qubits"], e["resources"]["qubits"]),
-                         plain_ccx=(extra["old_plain"]["ccx"], extra["new_plain"]["ccx"]))
+        report[k] = dict(
+            op=e5["op"],
+            builder=label,
+            seconds=round(time.time() - t0, 1),
+            ccx_mbu=(old6["resources"]["ccx"], e["resources"]["ccx"]),
+            qubits=(old6["resources"]["qubits"], e["resources"]["qubits"]),
+            plain_ccx=(extra["old_plain"]["ccx"], extra["new_plain"]["ccx"]),
+        )
         print(json.dumps({k: report[k]}), flush=True)
-    for f in sorted((mbu_dir / "leaves").iterdir()):  # every other file of the step 6 library, unchanged
+    for f in sorted(
+        (mbu_dir / "leaves").iterdir()
+    ):  # every other file of the step 6 library, unchanged
         if not (lib / f.name).exists():
             (lib / f.name).symlink_to(f)
     meta = {k: json.loads((lib / f"{k}.json").read_text()) for k in source6["library_keys"]}
@@ -279,20 +377,29 @@ def main(s5_dir, mbu_dir, asm_dir, ul_dir, out):
         e, g = unlookup_leaf(meta[k], target, uld)
         ul_gates[k] = (e, g)
         old = json.loads((ul_dir / "unlookup" / f"{k}.json").read_text())
-        report[f"unlookup-{k}"] = dict(ccx=(old["ccx"], e["ccx"]), qubits=(old["qubits"], e["qubits"]),
-                                       depth_v4=(old["toffoli_depth"], e["toffoli_depth"]))
+        report[f"unlookup-{k}"] = dict(
+            ccx=(old["ccx"], e["ccx"]),
+            qubits=(old["qubits"], e["qubits"]),
+            depth_v4=(old["toffoli_depth"], e["toffoli_depth"]),
+        )
         print(json.dumps({f"unlookup-{k}": report[f"unlookup-{k}"]}), flush=True)
 
     # 3. per-leaf depths under every model
     fwd, inv, per_leaf = {}, {}, {}
     for k, e in meta.items():
         g = np.load(lib / e["gate_file"]).tolist()
-        d, (cp, er, no) = all_modes(g, e["resources"]["qubits"], sorted({w for r in e["args"] for w in r}))
+        d, (cp, er, no) = all_modes(
+            g, e["resources"]["qubits"], sorted({w for r in e["args"] for w in r})
+        )
         fwd[k] = d
-        per_leaf[k] = dict(op=e["op"], depth=d, copies=cp, erases=er, noop=no, redesigned=k in report)
+        per_leaf[k] = dict(
+            op=e["op"], depth=d, copies=cp, erases=er, noop=no, redesigned=k in report
+        )
     inv = dict(fwd)
     for k, (e, g) in ul_gates.items():
-        d, (cp, er, no) = all_modes(g.tolist(), e["qubits"], sorted({w for r in e["args"] + e["outs"] for w in r}))
+        d, (cp, er, no) = all_modes(
+            g.tolist(), e["qubits"], sorted({w for r in e["args"] + e["outs"] for w in r})
+        )
         inv[k] = d
         per_leaf[k].update(unlookup_depth=d, unlookup_copies=cp)
     fwd_ccx = {k: int(e["resources"]["ccx"]) for k, e in meta.items()}
@@ -302,7 +409,9 @@ def main(s5_dir, mbu_dir, asm_dir, ul_dir, out):
     p, regs = build_csa_selector(W, YB, COEF, B)
     sel_g = np.load(asm_dir / "selector_mbu.npy").tolist()
     sel_q = max(p.qubits, max(max(r[1:]) for r in sel_g) + 1)
-    sel, _ = all_modes(sel_g, sel_q, sorted(set(regs["value"]) | set(regs["uniform"]) | {regs["flag"]}))
+    sel, _ = all_modes(
+        sel_g, sel_q, sorted(set(regs["value"]) | set(regs["uniform"]) | {regs["flag"]})
+    )
     n_rand = sum(nd["params"]["bits"] for nd in target["nodes"] if nd["op"] == "input") + B
     _, spec = make_tree_reflection(n_rand)
     ref_g = np.load(asm_dir / "reflection_mbu.npy").tolist()
@@ -311,7 +420,8 @@ def main(s5_dir, mbu_dir, asm_dir, ul_dir, out):
     assert (sel["v4"], ref["v4"]) == (asm["selector"]["depth_mbu"], asm["reflection"]["depth_mbu"])
     extra_ccx = ul["selector_reflection"]["ccx"]
 
-    # 4. schedules: the old batches re-packed are not possible (qubit counts moved), so every schedule is a fresh
+    # 4. schedules: the old batches re-packed are not possible (qubit counts moved), so every
+    # schedule is a fresh
     # critical-path batching; weights = forward + inverse depth under one model
     source = dict(source6, library=str(lib), library_workspace_relative=str(lib))
     cap = asm["cap"]
@@ -323,10 +433,19 @@ def main(s5_dir, mbu_dir, asm_dir, ul_dir, out):
             priced, it_ccx = price(source, sch, fwd, inv, fwd_ccx, inv_ccx, sel, ref, extra_ccx)
             name = f"w{wm}_s{slack}"
             schedules[name] = (sch, priced)
-            print(json.dumps(dict(schedule=name, batches=len(sch["groups"]),
-                                  logical_qubits=sch["resources"]["logical_qubits"], ccx=it_ccx,
-                                  m={m: round(v["m_step7"], 3) for m, v in priced.items()},
-                                  iterate={m: v["iterate"] for m, v in priced.items()})), flush=True)
+            print(
+                json.dumps(
+                    dict(
+                        schedule=name,
+                        batches=len(sch["groups"]),
+                        logical_qubits=sch["resources"]["logical_qubits"],
+                        ccx=it_ccx,
+                        m={m: round(v["m_step7"], 3) for m, v in priced.items()},
+                        iterate={m: v["iterate"] for m, v in priced.items()},
+                    )
+                ),
+                flush=True,
+            )
     best = {m: min(schedules, key=lambda n: schedules[n][1][m]["m_step7"]) for m in MODES}
     for name in set(best.values()):
         d = out / f"step_{name}"
@@ -336,14 +455,29 @@ def main(s5_dir, mbu_dir, asm_dir, ul_dir, out):
         (d / "source.json").write_text(json.dumps(source))
         (d / "replacements.json").write_text(json.dumps(mapping, indent=1))
         (d / "schedule_capped.json").write_text(json.dumps(schedules[name][0]))
-    res = dict(schema="oracle-cost-copy-redesign-v1", s5=str(s5_dir), mbu=str(mbu_dir), asm=str(asm_dir),
-               unlookup=str(ul_dir), cap=cap, leaves_redesigned=report,
-               schedules={n: dict(batches=len(s["groups"]), logical_qubits=s["resources"]["logical_qubits"],
-                                  by_model=p) for n, (s, p) in schedules.items()},
-               best_schedule_per_model=best,
-               best={m: dict(schedule=best[m], **schedules[best[m]][1][m]) for m in MODES},
-               leaves=per_leaf)
-    (out / "copy_redesign.json").write_text(json.dumps(res, indent=1, sort_keys=True, default=int) + "\n")
+    res = dict(
+        schema="oracle-cost-copy-redesign-v1",
+        s5=str(s5_dir),
+        mbu=str(mbu_dir),
+        asm=str(asm_dir),
+        unlookup=str(ul_dir),
+        cap=cap,
+        leaves_redesigned=report,
+        schedules={
+            n: dict(
+                batches=len(s["groups"]),
+                logical_qubits=s["resources"]["logical_qubits"],
+                by_model=p,
+            )
+            for n, (s, p) in schedules.items()
+        },
+        best_schedule_per_model=best,
+        best={m: dict(schedule=best[m], **schedules[best[m]][1][m]) for m in MODES},
+        leaves=per_leaf,
+    )
+    (out / "copy_redesign.json").write_text(
+        json.dumps(res, indent=1, sort_keys=True, default=int) + "\n"
+    )
     print(json.dumps(res["best"], indent=1, default=int))
 
 

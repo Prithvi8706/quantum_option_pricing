@@ -1,17 +1,22 @@
-"""Full replay of a step 6 directory: step5_replay with an executor gate loop that knows MBU (kind 7).
+"""Full replay of a step 6 directory: step5_replay with an executor gate loop that knows MBU (kind
+7).
 
-On basis states an MBU(a, b, t) must find t == a AND b and leaves t = 0; any branch where t != a AND b would get a
-wrong phase or a wrong bit, so the replay stops on the first such gate. Every other gate kind runs as in
-compiler.mapped_gates, and the executor's own checks (clean private workspace after every batch, every input and
+On basis states an MBU(a, b, t) must find t == a AND b and leaves t = 0; any branch where t != a AND
+b would get a
+wrong phase or a wrong bit, so the replay stops on the first such gate. Every other gate kind runs
+as in
+compiler.mapped_gates, and the executor's own checks (clean private workspace after every batch,
+every input and
 workspace bit restored, outputs equal to the graph evaluation) are unchanged.
 Run: python -m research.oracle_cost.step6_replay <step6_dir> <n_inputs> <out.json> [first_seed]
 """
+
 import sys
 
 from numba import njit
 
-from research.controlled_source_completion import compact_parallel_v7 as V7
-from research.oracle_cost import step4_narrow as S4
+from research.controlled_source_completion import compact_parallel_v7 as V7  # noqa: N812
+from research.oracle_cost import step4_narrow as S4  # noqa: N812
 from research.oracle_cost import step4_replay
 from research.oracle_cost.step5_assign import validate_either
 from research.oracle_cost.step6_mbu import MBU
@@ -43,7 +48,9 @@ def mapped_gates_mbu(gates, state, mapping, inverse):
         raise AssertionError("a leaf with measured uncompute is never run backwards")
     bad = _run(gates, state, mapping)
     if bad != -1:
-        raise AssertionError(f"gate {bad if bad >= 0 else -2 - bad}: MBU found t != a AND b, or an unknown kind")
+        raise AssertionError(
+            f"gate {bad if bad >= 0 else -2 - bad}: MBU found t != a AND b, or an unknown kind"
+        )
 
 
 if __name__ == "__main__":

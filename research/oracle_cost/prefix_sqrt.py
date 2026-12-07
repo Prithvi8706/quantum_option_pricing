@@ -4,7 +4,8 @@ Same recurrence, registers, interface and contract as
 research/controlled_source_completion/nonrestoring_sqrt.py (A11). The only change: stage s writes
 next_remainder = (4*R + digit pair + operand) mod 2**r out of place with a Brent-Kung or Kogge-Stone
 prefix adder (research/controlled_source_completion/carry_lookahead.prefix_pairs) instead of copying
-4*R + digits into next_remainder and adding the operand with a ripple (Cuccaro) add. The shifted value
+4*R + digits into next_remainder and adding the operand with a ripple (Cuccaro) add. The shifted
+value
 and the prefix scratch live in one pool that is cleared and reused every stage.
 """
 
@@ -16,7 +17,8 @@ LOWERING = "unsigned-nonrestoring-sqrt-signed-remainder-prefix-add-v1"
 
 
 class _Pool:
-    """Program proxy: register() hands out wires from a fixed zeroed pool; gate()/undo() pass through."""
+    """Program proxy: register() hands out wires from a fixed zeroed pool; gate()/undo() pass
+    through."""
 
     def __init__(self, program, wires):
         self.p, self.wires, self.used = program, wires, 0
@@ -24,7 +26,7 @@ class _Pool:
     def register(self, width):
         if self.used + width > len(self.wires):
             raise ValueError("pool exhausted")
-        out = tuple(self.wires[self.used:self.used + width])
+        out = tuple(self.wires[self.used : self.used + width])
         self.used += width
         return out
 
@@ -38,8 +40,8 @@ class _Pool:
 
 def _stage_need(r, variant):
     probe = Program(compact=False)
-    pool = _Pool(probe, list(range(10 ** 6)))
-    probe.qubits = 10 ** 6
+    pool = _Pool(probe, list(range(10**6)))
+    probe.qubits = 10**6
     pairs = [(900000 + 2 * i, 900001 + 2 * i) for i in range(r - 1)]
     prefix_pairs(pool, pairs, variant)
     return pool.used + r + r + (r - 1)  # prefix nodes + shifted + P + G
@@ -47,13 +49,19 @@ def _stage_need(r, variant):
 
 def leaf_spec(width=72, fraction_bits=40, active_bits=46, variant="brent-kung", keep_stages=False):
     base = a11_leaf_spec(width, fraction_bits, active_bits)
-    algorithm = f"signed-remainder-prefix-add-{variant}" + ("-kept-stage-scratch" if keep_stages else "")
+    algorithm = f"signed-remainder-prefix-add-{variant}" + (
+        "-kept-stage-scratch" if keep_stages else ""
+    )
     return dict(base, algorithm=algorithm, lowering=LOWERING, variant=variant)
 
 
-def build_prefix_sqrt(width=72, fraction_bits=40, active_bits=46, variant="brent-kung", keep_stages=False):
-    """keep_stages: give every stage its own operand and pool and clear them only in the leaf's final
-    literal inverse, instead of undoing each stage's adder right after it is used. Same gates per stage,
+def build_prefix_sqrt(
+    width=72, fraction_bits=40, active_bits=46, variant="brent-kung", keep_stages=False
+):
+    """keep_stages: give every stage its own operand and pool and clear them only in the leaf's
+    final
+    literal inverse, instead of undoing each stage's adder right after it is used. Same gates per
+    stage,
     no per-stage inverse on the critical path, more qubits."""
     spec = leaf_spec(width, fraction_bits, active_bits, variant, keep_stages)
     k, r = spec["result_bits"], spec["remainder_bits"]
@@ -66,7 +74,7 @@ def build_prefix_sqrt(width=72, fraction_bits=40, active_bits=46, variant="brent
     start = len(p.gates)
     for stage in range(k):
         position = k - 1 - stage
-        previous, nxt = remainders[stage: stage + 2]
+        previous, nxt = remainders[stage : stage + 2]
         if keep_stages and stage:
             operand = p.register(r)
             pool_wires = list(p.register(_stage_need(r, variant)))
@@ -93,14 +101,16 @@ def build_prefix_sqrt(width=72, fraction_bits=40, active_bits=46, variant="brent
             p.gate(operand[i], propagate[i])
             if i < r - 1:
                 p.gate(shifted[i], operand[i], generate[i])
-        prefixes = prefix_pairs(pool, list(zip(generate, propagate[:r - 1])), variant)
+        prefixes = prefix_pairs(pool, list(zip(generate, propagate[: r - 1])), variant)
         compute_stop = len(p.gates)
         for i in range(r):
             p.gate(propagate[i], nxt[i])
             if i:
                 p.gate(prefixes[i - 1][0], nxt[i])
         if not keep_stages:
-            p.undo(stage_start, compute_stop)  # clears prefixes, G, P, operand and shifted; pool is zero again
+            p.undo(
+                stage_start, compute_stop
+            )  # clears prefixes, G, P, operand and shifted; pool is zero again
         p.gate(roots[position])
         p.gate(nxt[-1], roots[position])
     stop = len(p.gates)

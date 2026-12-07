@@ -2,15 +2,21 @@
 
 Component checks, each exhaustive over its own inputs:
   * decoder: for every high-address value, exactly the matching flag is 1;
-  * load: the table rebuilt from the load CX gates (flag -> workspace bit) equals the alias table bit for bit;
-  * swap network: for every low-address value, slot 0 ends holding the word that started in slot lo, and every
+  * load: the table rebuilt from the load CX gates (flag -> workspace bit) equals the alias table
+    bit for bit;
+  * swap network: for every low-address value, slot 0 ends holding the word that started in slot lo,
+    and every
     other slot holds some other slot's word (a permutation).
-End-to-end, sampled: edge and random addresses (high bits of the 72-bit address register set to junk where the
-compiled input contract allows only zeros is not tested; the compiled input is an 18-bit uniform register),
-dirty outputs (zero, all ones, random): outputs equal init XOR table row, every private wire is zero and the
+End-to-end, sampled: edge and random addresses (high bits of the 72-bit address register set to junk
+where the
+compiled input contract allows only zeros is not tested; the compiled input is an 18-bit uniform
+register),
+dirty outputs (zero, all ones, random): outputs equal init XOR table row, every private wire is zero
+and the
 literal inverse restores the start state.
 Run: python -m research.oracle_cost.check_alias_leaf <alias_law_dir> <out.json> [s_bits] [n_random]
 """
+
 import hashlib
 import json
 import random
@@ -46,12 +52,25 @@ def check_lookup(table, q, s_bits, col_bits, n_random=300):
     tab = np.asarray(table, dtype=np.int64)
     gates, qubits, args, outs, info = build_select_swap_lookup(table, q, s_bits, col_bits)
     m, k, b = info["m"], info["k"], info["b"]
-    dec = gates[:info["decoder_len"]]
-    load = gates[info["decoder_len"]:info["decoder_len"] + info["load_len"]]
-    swap = gates[info["decoder_len"] + info["load_len"]:info["decoder_len"] + info["load_len"] + info["swap_len"]]
+    dec = gates[: info["decoder_len"]]
+    load = gates[info["decoder_len"] : info["decoder_len"] + info["load_len"]]
+    swap = gates[
+        info["decoder_len"] + info["load_len"] : info["decoder_len"]
+        + info["load_len"]
+        + info["swap_len"]
+    ]
     address, flags, work = args[0], info["flags"], info["work"]
-    rep = dict(q_bits=q, s_bits=s_bits, m=m, k=k, data_bits=b, qubits=int(qubits), gates=int(len(gates)),
-               ccx=int((gates[:, 0] == 3).sum()), cx=int((gates[:, 0] == 2).sum()))
+    rep = dict(
+        q_bits=q,
+        s_bits=s_bits,
+        m=m,
+        k=k,
+        data_bits=b,
+        qubits=int(qubits),
+        gates=int(len(gates)),
+        ccx=int((gates[:, 0] == 3).sum()),
+        cx=int((gates[:, 0] == 2).sum()),
+    )
     # decoder, exhaustive
     for hv in range(1 << m):
         bits = np.zeros(qubits, np.uint8)
@@ -92,7 +111,9 @@ def check_lookup(table, q, s_bits, col_bits, n_random=300):
     # end to end, sampled
     r = random.Random(20261205)
     mask = (1 << 72) - 1
-    addrs = [0, 1, k - 1, k, (1 << q) - 1, (1 << q) - k, 1 << (q - 1)] + [r.getrandbits(q) for _ in range(n_random)]
+    addrs = [0, 1, k - 1, k, (1 << q) - 1, (1 << q) - k, 1 << (q - 1)] + [
+        r.getrandbits(q) for _ in range(n_random)
+    ]
     occupied = set(address.tolist()) | {int(w) for o in outs for w in o}
     others = np.array([w for w in range(qubits) if w not in occupied])
     for i, a in enumerate(addrs):

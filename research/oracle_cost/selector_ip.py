@@ -1,21 +1,33 @@
-"""In-place carry-save selector (branch oracle-cost, Dec 7 squeeze): step5_selector's flag from copy_leaves' pieces.
+"""In-place carry-save selector (branch oracle-cost, Dec 7 squeeze): step5_selector's flag from
+copy_leaves' pieces.
 
-step5_selector.build_csa_selector computes flag ^= [sel < c*Y] with a Dadda tree of fresh-wire 3:2 adders (each
-adder copies x into a fresh sum wire and a fresh XOR wire) and a (G, P) tree that copies Gh into a fresh G and Ph
-into a second wire. Under the copies-charged prices those copies, not the Toffolis, set the selector's depth.
+step5_selector.build_csa_selector computes flag ^= [sel < c*Y] with a Dadda tree of fresh-wire 3:2
+adders (each
+adder copies x into a fresh sum wire and a fresh XOR wire) and a (G, P) tree that copies Gh into a
+fresh G and Ph
+into a second wire. Under the copies-charged prices those copies, not the Toffolis, set the
+selector's depth.
 
-This builder emits the same clean map on the same registers (value, uniform, flag) with the in-place pieces that
+This builder emits the same clean map on the same registers (value, uniform, flag) with the in-place
+pieces that
 copy_leaves.py already uses for the multipliers and the lt leaf:
-  * ~sel in place: X on each uniform wire (undone at the end), constant-1 columns above b on fresh wires.
-  * the shifted Y rows are read in place; a Y bit is copied only where a column holds more than one Y bit, so each
-    adder has at most one read-only input, which goes in the x slot (full_adder_ip and half_adder_ip never write x).
-  * Wallace-style 3:2 levels with full_adder_ip / half_adder_ip (one Toffoli per adder, fresh carry, no fresh sum).
-  * the carry into the top column by a binary (G, P) reduction with compose_ip (G written into the Gh wire).
-Everything except the flag is undone, as before. check() is step5_selector.check; exhaustive() runs it on small
-parameters and full_width() on the production parameters, so the two builders are compared on the same cases.
-Run: python -m research.oracle_cost.selector_ip [c b yb]  (prints depths of both builders under every price)
+  * ~sel in place: X on each uniform wire (undone at the end), constant-1 columns above b on fresh
+    wires.
+  * the shifted Y rows are read in place; a Y bit is copied only where a column holds more than one
+    Y bit, so each
+    adder has at most one read-only input, which goes in the x slot (full_adder_ip and half_adder_ip
+    never write x).
+  * Wallace-style 3:2 levels with full_adder_ip / half_adder_ip (one Toffoli per adder, fresh carry,
+    no fresh sum).
+  * the carry into the top column by a binary (G, P) reduction with compose_ip (G written into the
+    Gh wire).
+Everything except the flag is undone, as before. check() is step5_selector.check; exhaustive() runs
+it on small
+parameters and full_width() on the production parameters, so the two builders are compared on the
+same cases.
+Run: python -m research.oracle_cost.selector_ip [c b yb]  (prints depths of both builders under
+every price)
 """
-import sys
 
 from research.journal_sprint.reversible_fixed_point import Program
 from research.oracle_cost.copy_leaves import full_adder_ip, half_adder_ip
@@ -24,7 +36,8 @@ LOWERING = "oracle-cost-csa-selector-ip-v1"
 
 
 def _compose(program, high, low):
-    """(G, P) of high:low, None meaning the constant 0. G = Gh XOR Ph Gl (into Gh when Gh exists), P = Ph Pl."""
+    """(G, P) of high:low, None meaning the constant 0. G = Gh XOR Ph Gl (into Gh when Gh exists), P
+    = Ph Pl."""
     gh, ph = high
     gl, pl = low
     p = None
@@ -84,13 +97,15 @@ def build_csa_selector_ip(word_width, y_bits, c, b):
             last = j + 1 == n
             k = 0
             while len(values) - k >= 3:
-                s, carry = full_adder_ip(p, *values[k:k + 3], last)
+                s, carry = full_adder_ip(p, *values[k : k + 3], last)
                 k += 3
                 nxt[j].append(s)
                 if carry is not None:
                     nxt[j + 1].append(carry)
-            if len(values) - k == 2 and len(values) + len(nxt[j]) > 2 + k:  # still too tall: half adder
-                s, carry = half_adder_ip(p, *values[k:k + 2], last)
+            if (
+                len(values) - k == 2 and len(values) + len(nxt[j]) > 2 + k
+            ):  # still too tall: half adder
+                s, carry = half_adder_ip(p, *values[k : k + 2], last)
                 k += 2
                 nxt[j].append(s)
                 if carry is not None:
@@ -99,7 +114,7 @@ def build_csa_selector_ip(word_width, y_bits, c, b):
         cols = nxt
         levels += 1
     gp = []
-    for values in cols[:n - 1]:
+    for values in cols[: n - 1]:
         values = order(values)
         if not values:
             gp.append((None, None))
@@ -109,7 +124,9 @@ def build_csa_selector_ip(word_width, y_bits, c, b):
             left, right = values
             g = p.register(1)[0]
             p.gate(left, right, g)
-            p.gate(left, right)  # right <- left XOR right (right is writable: order() put the read-only wire first)
+            p.gate(
+                left, right
+            )  # right <- left XOR right (right is writable: order() put the read-only wire first)
             gp.append((g, right))
     tree = 0
     while len(gp) > 1:
@@ -124,4 +141,12 @@ def build_csa_selector_ip(word_width, y_bits, c, b):
         p.gate(q, flag)
     p.gate(flag)
     p.undo(start, end)
-    return p, dict(value=value, uniform=uniform, flag=flag, n=n, shifts=shifts, csa_levels=levels, tree_levels=tree)
+    return p, dict(
+        value=value,
+        uniform=uniform,
+        flag=flag,
+        n=n,
+        shifts=shifts,
+        csa_levels=levels,
+        tree_levels=tree,
+    )

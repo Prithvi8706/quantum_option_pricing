@@ -1,20 +1,25 @@
 """Step 3 (branch oracle-cost): low-depth select-swap table lookup for the alias loader.
 
-Clean XOR interface, like every compiled lookup leaf: out_c ^= table[address mod 2^q][c] for the three
+Clean XOR interface, like every compiled lookup leaf: out_c ^= table[address mod 2^q][c] for the
+three
 columns (keep, own bin, alias bin), with every private wire returned to zero.
 
 Lowering (select-swap / QROAM, Low-Kliuchnikov-Schaeffer style, made low-depth):
-  1. one-hot decoder of the high m = q - s address bits: a binary tree of Toffolis, one Toffoli layer per
+  1. one-hot decoder of the high m = q - s address bits: a binary tree of Toffolis, one Toffoli
+  layer per
      address bit, each address bit fanned out (CX tree) so no control is shared inside a layer;
   2. load: every flag XORs the k = 2^s rows of its block into k workspace words (CX only);
-  3. swap network on the low s bits: s layers of controlled swaps (fanned-out controls) bring word lo to slot 0;
+  3. swap network on the low s bits: s layers of controlled swaps (fanned-out controls) bring word
+  lo to slot 0;
   4. copy slot 0 into the three output registers (CX);
   5. literal inverse of steps 1-3.
-Toffolis per call: 2 * ((2^m - 2) + (k - 1) * b), b = p + 2q data bits. Toffoli depth 2 * ((m - 1) + s).
+Toffolis per call: 2 * ((2^m - 2) + (k - 1) * b), b = p + 2q data bits. Toffoli depth 2 * ((m - 1) +
+s).
 
 Gates are built directly as an int32 (n, 4) array in the repository's leaf format:
 kind 1 X(a), kind 2 CX(a -> b), kind 3 CCX(a, b -> c).
 """
+
 import numpy as np
 
 LOWERING = "oracle-cost-select-swap-lookup-v1"
@@ -37,7 +42,9 @@ def _fan(rows, source, copies):
     have = 1
     while have < len(copies):
         n = min(have, len(copies) - have)
-        rows.append(np.stack([np.full(n, 2), copies[:n], copies[have:have + n], np.zeros(n, int)], 1))
+        rows.append(
+            np.stack([np.full(n, 2), copies[:n], copies[have : have + n], np.zeros(n, int)], 1)
+        )
         have += n
 
 
@@ -82,7 +89,9 @@ def build_select_swap_lookup(table, q_bits, s_bits, col_bits):
             packed_bits[:, shifts[c] + j] = (table[:, c] >> j) & 1
     r_idx, beta = np.nonzero(packed_bits)
     hi_val, slot = r_idx >> s_bits, r_idx & (k - 1)
-    load = np.stack([np.full(len(r_idx), 2), flags[hi_val], work[slot, beta], np.zeros(len(r_idx), int)], 1)
+    load = np.stack(
+        [np.full(len(r_idx), 2), flags[hi_val], work[slot, beta], np.zeros(len(r_idx), int)], 1
+    )
     rows.append(load)
     load_len = len(load)
     # 3. swap network on the low bits l_t = address[t]
@@ -103,6 +112,14 @@ def build_select_swap_lookup(table, q_bits, s_bits, col_bits):
         for j in range(wbits):
             copy.append([2, work[0, shifts[c] + j], outs[c][j], 0])
     gates = np.concatenate([compute, np.asarray(copy, dtype=np.int32), compute[::-1]])
-    info = dict(m=m, k=k, b=b, decoder_len=decoder_len, load_len=load_len,
-                swap_len=len(compute) - decoder_len - load_len, flags=flags, work=work)
+    info = dict(
+        m=m,
+        k=k,
+        b=b,
+        decoder_len=decoder_len,
+        load_len=load_len,
+        swap_len=len(compute) - decoder_len - load_len,
+        flags=flags,
+        work=work,
+    )
     return gates, al.next, [address], outs, info
