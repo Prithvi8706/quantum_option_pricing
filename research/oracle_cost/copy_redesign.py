@@ -145,8 +145,9 @@ def mbu_leaf(entry, gates, qubits, dst, extra):
     """step6_mbu.rewrite_library for one leaf (same proofs, same resource fields)."""
     io = M.leaf_io(entry)
     new, qn, stats = M.transform(gates, qubits, io)
-    proof = M.static_check(new, qn, io)
+    proof = M.static_check(new, qn, io, ref=(gates, qubits))
     assert proof["mbu_proved"] == stats["mbu"] and proof["unproved_clean_wires"] == 0, (entry["key"], proof)
+    assert proof["io_wires_differing"] == 0, (entry["key"], proof)
     checks = [M.lane_check(gates, new, qubits, qn, io, 1000 * s + 7) for s in (1, 2)]
     assert all(c["ok"] for c in checks), (entry["key"], checks)
     np.save(dst / entry["gate_file"], new)

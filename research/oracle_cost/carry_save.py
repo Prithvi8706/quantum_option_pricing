@@ -53,6 +53,7 @@ from research.oracle_cost import step5_schedule as S5S
 from research.oracle_cost.copy_charged import all_modes
 from research.oracle_cost.ledger import leaf_toffoli_depth
 from research.oracle_cost.step2_integrate import window_m
+from research.oracle_cost.unlookup import m_step7
 
 W, F = 72, 40
 MASK = (1 << W) - 1
@@ -428,10 +429,13 @@ def main(step_dir, out, cap=10_000_000, n_check=60, n_eval=12):
                batches=len(schedule["groups"]), logical_qubits=schedule["resources"]["logical_qubits"],
                financial=fin, iterate=it, selector_toffoli_depth=parts["selector_toffoli_depth"], supply_depth=supply,
                window_m_depth_only=window_m(it["toffoli_depth"]), window_m=window_m(max(it["toffoli_depth"], supply)),
+               window_m_note="window_m uses the step-2 overhead (34,183,848 layers), kept only to compare with older "
+                             "step-5 files; m_step7 uses the step-7 window overhead (597,280) and is the one to quote",
+               m_step7_depth_only=m_step7(it["toffoli_depth"]), m_step7=m_step7(max(it["toffoli_depth"], supply)),
                base=str(step_dir))
     (out / "step5_assign.json").write_text(json.dumps(res, indent=1, sort_keys=True, default=int) + "\n")
     print(json.dumps({k: res[k] for k in ("components", "critical_path_forward", "batches", "logical_qubits",
-                                          "supply_depth", "window_m", "window_m_depth_only")}
+                                          "supply_depth", "m_step7", "m_step7_depth_only")}
                      | dict(fin_tof=fin["toffoli_depth"], it_tof=it["toffoli_depth"], it_ccx=it["ccx"]),
                      indent=1, default=int))
 

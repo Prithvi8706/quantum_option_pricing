@@ -163,7 +163,8 @@ def check_fanout(op, w, n, seed):
 
 
 def exhaustive_small(op, w):
-    """Every pair of signed w-bit operands (and, for add/sub, in-range result) at a small w."""
+    """Every pair of signed w-bit operands (and, for add/sub, in-range result) at a small w, with the output
+    register starting at 0 and at all ones; arguments must come back unchanged (review of 77d0b0e4)."""
     p, args, outs = (build_fanout_lt(w) if op == "lt" else build_fanout_addsub(op, w))
     gates = array_gates(p)
     lo, hi = -(1 << (w - 1)), (1 << (w - 1))
@@ -174,8 +175,10 @@ def exhaustive_small(op, w):
             if op != "lt" and not lo <= res < hi:
                 continue
             want = int(res) if op == "lt" else res & MASK
-            got_args, got, dirty, back = _run(gates, p.qubits, args, outs, (sx & MASK, sy & MASK), 0)
-            if got != want or dirty or not back:
-                return dict(ok=False, op=op, w=w, words=[sx, sy])
-            n += 1
+            words = [sx & MASK, sy & MASK]
+            for init in (0, MASK):
+                got_args, got, dirty, back = _run(gates, p.qubits, args, outs, tuple(words), init)
+                if got != init ^ want or got_args != words or dirty or not back:
+                    return dict(ok=False, op=op, w=w, words=[sx, sy], init=init)
+                n += 1
     return dict(ok=True, op=op, w=w, cases=n)

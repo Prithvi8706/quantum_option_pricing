@@ -24,7 +24,6 @@ STAGES = ("normals", "correlation", "prefix", "clip", "exp", "tail")
 def main(asm, mbu, s7path, outp):
     asm, mbu = Path(asm), Path(mbu)
     A = json.loads((asm / "step6_assemble.json").read_text())
-    s5 = Path(A["step5"])
     target = json.loads((asm / "target.json").read_text())
     source = json.loads((asm / "source.json").read_text())
     sched = json.loads((asm / "schedule_capped.json").read_text())
@@ -116,10 +115,9 @@ def main(asm, mbu, s7path, outp):
         by[call_stage[ci]]["critical_path_forward"] += d6[calls[ci]["leaf"]]; ci = back[ci]
     assert cp_total == A["critical_path_forward"], (cp_total, A["critical_path_forward"])
 
-    sel_ccx = A["selector"]["stats"]["ccx_mbu"] * 0  # placeholder, replaced below
     S7 = json.loads(Path(s7path).read_text())
     it = A["iterate"]
-    sel = 2 * (A["selector"]["stats"]["ccx"] - A["selector"]["stats"]["ccx_mbu"])
+    sel = 2 * A["selector"]["stats"]["ccx_mbu"]  # selector Toffolis kept after MBU, computed then uncomputed
     ref = A["reflection"]["stats"]["ccx"] - A["reflection"]["stats"]["ccx_mbu"]
     assert fin_ccx + sel + ref == it["ccx"], (fin_ccx, sel, ref, it["ccx"])
     supply = 4 * it["ccx"] / 1e5

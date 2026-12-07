@@ -47,7 +47,7 @@ def selector():
         g = np.asarray(rows(p), dtype=np.int32)
         io = list(regs["value"]) + list(regs["uniform"]) + [regs["flag"]]
         new, qn, st = M.transform(g, p.qubits, io)
-        proof = M.static_check(new, qn, io)
+        proof = M.static_check(new, qn, io, ref=(g, p.qubits))
         _, y_bits, c, b = args
         cases = [(y, s) for y in range(1 << y_bits) for s in range(1 << b)]
         full = (1 << len(cases)) - 1
@@ -57,7 +57,7 @@ def selector():
         for j, w in enumerate(regs["uniform"]):
             init[w] = sum(((s >> j) & 1) << n for n, (_, s) in enumerate(cases))
         want = sum(int(s < c * y) << n for n, (y, s) in enumerate(cases))
-        ok = proof["unproved_clean_wires"] == 0
+        ok = proof["unproved_clean_wires"] == 0 and proof["io_wires_differing"] == 0
         rng = random.Random(len(small))
         for draw in (lambda: rng.getrandbits(1), lambda: 0, lambda: 1):
             bits, sign, bad = M.lanes([tuple(r) for r in new.tolist()], qn, init, draw, full=full)
@@ -68,9 +68,10 @@ def selector():
     g = np.asarray(rows(p), dtype=np.int32)
     io = list(regs["value"]) + list(regs["uniform"]) + [regs["flag"]]
     new, qn, st = M.transform(g, p.qubits, io)
-    proof = M.static_check(new, qn, io)
+    proof = M.static_check(new, qn, io, ref=(g, p.qubits))
     lanes = [M.lane_check(g, new, p.qubits, qn, io, s) for s in (11, 12)]
     assert all(s["ok"] for s in small) and all(x["ok"] for x in lanes) and proof["unproved_clean_wires"] == 0
+    assert proof["io_wires_differing"] == 0, proof
     return new, qn, dict(stats=st, static=proof, lanes=lanes, exhaustive_small=small,
                          depth=int(leaf_toffoli_depth(g, p.qubits)), depth_mbu=int(M.depth(new.tolist(), qn)))
 
@@ -84,9 +85,10 @@ def reflection(n_random):
     core = ref[lo:hi]
     io = list(spec["random"]) + [spec["control"]]
     new_core, qn, st = M.transform(core, spec["qubits"], io)
-    proof = M.static_check(new_core, qn, io)
+    proof = M.static_check(new_core, qn, io, ref=(core, spec["qubits"]))
     checks = [M.lane_check(core, new_core, spec["qubits"], qn, io, s) for s in (21, 22)]
     assert all(c["ok"] for c in checks) and proof["unproved_clean_wires"] == 0
+    assert proof["io_wires_differing"] == 0, proof
     full = np.concatenate([ref[:lo], new_core, ref[hi:]])
     return full, qn, dict(stats=st, static=proof, lanes=checks, depth=int(C.toffoli_depth(ref, spec["qubits"])),
                           depth_mbu=int(M.depth(full.tolist(), qn)))

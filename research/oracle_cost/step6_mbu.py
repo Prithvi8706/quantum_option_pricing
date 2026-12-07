@@ -175,10 +175,35 @@ def transform(gates, qubits, io, passthrough=(4, 5, 6)):
     return new, qubits + extra, stats
 
 
-def static_check(gates, qubits, io, passthrough=(4, 5, 6)):
+def _structural(tr, labels):
+    """Wire-independent names for labels of one Tracker: 0, the i-th io input, or (earlier name, gate on names).
+
+    Two Trackers built on the same io give equal names exactly when the values are equal as label trees, so the
+    names can be compared across two gate lists (label numbers alone cannot: they depend on creation order).
+    A CX whose control holds 0 XOR f (one gate f on a clean wire) is named as f applied directly, so the pool
+    routing of transform() (CCX onto a pool wire, then CX into the old target) names the same as the CCX it replaces."""
+    import hashlib
+    names = {ZERO: "0"}
+    for lab in range(1, tr.next):
+        if lab not in tr.parent:
+            names[lab] = f"in{lab}"
+            continue
+        before, s = tr.parent[lab]
+        while s[0] == 2 and tr.parent.get(s[1], (None,))[0] == ZERO:
+            s = tr.parent[s[1]][1]  # CX from a wire holding exactly 0 XOR f writes f: name it as f itself
+        parts = [names[before], str(s[0])] + [names[x] for x in s[1:]]
+        names[lab] = hashlib.blake2b("|".join(parts).encode(), digest_size=16).hexdigest()
+    return [names[x] for x in labels]
+
+
+def static_check(gates, qubits, io, passthrough=(4, 5, 6), ref=None):
     """Re-derive, on the rewritten list alone, that every MBU(a, b, t) finds t holding exactly a AND b: the last
     unmatched write to t is a CCX on a, b with their present labels, and t was labelled 0 before it. Every wire
-    labelled 0 at entry must be labelled 0 at exit (clean workspace, pool included)."""
+    labelled 0 at entry must be labelled 0 at exit (clean workspace, pool included).
+
+    ref (optional): (original gates, original qubits). Then every io wire must also end with the same value, as a
+    label tree, as the original list gives it, so a rewrite that changed an output wire is caught statically too
+    (review of 77d0b0e4: corruption confined to output wires was caught only by the sampled lane check)."""
     tr = Tracker(qubits, io)
     for i, g in enumerate(gates):
         k, a, b, c = (int(x) for x in g[:4])
@@ -192,9 +217,22 @@ def static_check(gates, qubits, io, passthrough=(4, 5, 6)):
             tr.cur[c] = ZERO
             continue
         tr.step(k, a, b, c)
-    io = set(io)
+    io_list = list(io)
+    io = set(io_list)
     dirty = [w for w in range(qubits) if w not in io and tr.cur[w] != ZERO]
-    return dict(mbu_proved=int((gates[:, 0] == MBU).sum()), unproved_clean_wires=len(dirty))
+    res = dict(mbu_proved=int((gates[:, 0] == MBU).sum()), unproved_clean_wires=len(dirty))
+    if ref is not None:
+        ref_gates, ref_qubits = ref
+        rt = Tracker(ref_qubits, io_list)
+        for g in ref_gates:
+            k, a, b, c = (int(x) for x in g[:4])
+            if k in passthrough:
+                continue
+            rt.step(k, a, b, c)
+        mine = _structural(tr, [tr.cur[w] for w in io_list])
+        theirs = _structural(rt, [rt.cur[w] for w in io_list])
+        res["io_wires_differing"] = sum(x != y for x, y in zip(mine, theirs))
+    return res
 
 
 # ---------------------------------------------------------------- lane simulation (phases and outcomes)
@@ -268,8 +306,9 @@ def rewrite_library(src, dst, seeds=(1, 2)):
         q, io = entry["resources"]["qubits"], leaf_io(entry)
         t0 = time.time()
         new, qn, stats = transform(gates, q, io)
-        proof = static_check(new, qn, io)
+        proof = static_check(new, qn, io, ref=(gates, q))
         assert proof["mbu_proved"] == stats["mbu"] and proof["unproved_clean_wires"] == 0, (f.name, proof)
+        assert proof["io_wires_differing"] == 0, (f.name, proof)
         checks = [lane_check(gates, new, q, qn, io, 1000 * s + len(report)) for s in seeds]
         assert all(c["ok"] for c in checks), (f.name, checks)
         np.save(dst / entry["gate_file"], new)
