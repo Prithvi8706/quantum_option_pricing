@@ -4,6 +4,10 @@ Base: dev `966ba3c9`. Everything here comes from the oracle-cost branch (77d0b0e
 the pair-lemma doc. 352 files besides this guide; 352 are new and 0 existing files changed.
 No file that was on dev before is modified, so nothing here can change an earlier result.
 
+Branch `combo-c3s1e3a1` (11 Dec, local) adds the combination build: 5 new scripts and the folder
+`results/oracle_cost/m_lock/combo/`, listed under "Combination build" below, plus edits to `LOCKED.md`,
+`REACTION_TIME.md` and this guide. The counts above are for the dev push.
+
 Labels: **meas** measured by a run (a built circuit, a replay or a Monte Carlo sample), **comp** computed
 from measured inputs or exact arithmetic, **est** an estimate that was never built. For results the label
 is set per folder; for scripts it says what the script's outputs carry.
@@ -19,6 +23,10 @@ every 2-qubit Clifford charged 110.2; bias 3.432e-4 of 5.5e-4. All comp from mea
 These M values hold at a 100 ns logical layer, Fowler's 2012 idealised limit with instant decoding. At published
 reaction times of 1 us and 10 us, multi M is 49.6 and 495.8; the build beats classical (M < 10) only at about 202 ns
 or less (comp, linear scaling; `results/oracle_cost/m_lock/REACTION_TIME.md`, added 11 Dec).
+
+Combination build C3 + S1 + E3 + A1 (11 Dec, `results/oracle_cost/m_lock/combo/COMBO.md`, not the lock): multi 406
+layers, M 3.857 at 100 ns and 38.6 at 1 us; tree 643, M 6.069; free 3.211; bias 3.507e-4; 8/8 replays on both
+schedules. Break-even moves to about 259 ns (multi). All comp from meas depths.
 
 ## Suggested review order
 
@@ -40,6 +48,9 @@ or less (comp, linear scaling; `results/oracle_cost/m_lock/REACTION_TIME.md`, ad
 - [ ] multi_all: if every 2-qubit Clifford costs a layer, M is about 110.
 - [ ] The old bias gap, 1.777e-4 vs 2.130e-4, is still unexplained.
 - [ ] Human review of P2, A2a and U1 remains the gate for any claim.
+- [ ] Combination build: `combo_run.py` replaces functions of pinned modules in memory while it runs; each patch
+      needs checking against the function it replaces. The fused selector is checked on 641 + 2,632 basis cases and a
+      toy statevector, not a full-iterate statevector run.
 
 `LOCKED.md` still says "local only, not pushed" in its title; it was written before this push and is left
 unchanged so its hash in `LOCKED.json` stays valid. (Checked 11 Dec: `LOCKED.json` holds no hash of `LOCKED.md`;
@@ -53,6 +64,18 @@ its file hashes cover results and scripts only. So the 11 Dec edit to item 4 of 
   fresh fused.
 - Not rerun here: the 8-seed replays and `lock_m` (they need the large scratch builds listed in
   `uncommitted_inputs_sha256.json`).
+
+## Combination build C3 + S1 + E3 + A1 (branch `combo-c3s1e3a1`, 11 Dec) (5 scripts)
+
+Read `results/oracle_cost/m_lock/combo/COMBO.md` first. No file hashed in `LOCKED.json` was edited.
+
+| File | What it is | Numbers | Review |
+|---|---|---|---|
+| `research/oracle_cost/combo_run.py` | Runs a pinned pipeline module with the combination's hooks patched in at run time (fused selector builder, narrow validators for the new ops, the E3 exp formula in the replay, the E3 bias envelope). | builds circuits; its outputs are meas | **C1** (read first) |
+| `research/oracle_cost/combo_leaves.py` | The new leaf circuits: cmulrows, onehot, onehot_shift, madd, avgrows and the fused selector, with simulators. | builds circuits; its outputs are meas | **C2** |
+| `research/oracle_cost/combo_cuts.py` | Rewrites the locked graph with C3, S1, E3 and A1; exhaustive E3 error proof; leaf and graph checks; the bias splice. | builds circuits; E3 proof is meas | **C3** |
+| `research/oracle_cost/combo_ext.py` | Graph evaluation, interval bounds and storage masks for the new ops, without editing the pinned modules. | builds circuits; its outputs are meas | new |
+| `research/oracle_cost/combo_checks.py` | Phase-oracle check of the fused selector (basis cases and a toy statevector). | meas (pass or fail) | new |
 
 ## Oracle circuit code (gates that go into the locked build, and earlier build steps) (30)
 
@@ -194,8 +217,9 @@ its file hashes cover results and scripts only. So the 11 Dec edit to item 4 of 
 | `results/oracle_cost/dec7_levers/copies_charged/README.md` | Dec 7: the lever stack with fan-out copies charged | see the file | doc |
 | `results/oracle_cost/lever3_run001/README.md` | Lever 3: ZX full_reduce and TODD on the step 7 leaves | see the file | doc |
 | `results/oracle_cost/lever5_run001/README.md` | Lever 5: the remaining carry-over levers at step 7 | see the file | doc |
-| `results/oracle_cost/m_lock/LOCKED.md` | M lock, Dec 7 2026 (branch `lock`, local only, not pushed) | see the file | doc |
+| `results/oracle_cost/m_lock/LOCKED.md` | M lock, Dec 7 2026 (branch `lock`, local only, not pushed); 11 Dec: section on the combination build added | see the file | doc |
 | `results/oracle_cost/m_lock/REACTION_TIME.md` | Added 11 Dec: the lock's claim restated with the layer time as a condition (M at 100 ns, 1 us, 10 us; break-even about 202 ns) | comp (linear scaling of the locked M) | doc |
+| `results/oracle_cost/m_lock/combo/COMBO.md` | Added 11 Dec: the combination build C3 + S1 + E3 + A1, measured next to the combination run's numbers | meas depths, comp M | doc |
 
 ## Results (JSON, logs, numpy tables) (255)
 
@@ -474,6 +498,31 @@ Numbers: see LOCKED.md (each number labelled there).
 - `phase_check.jsonl`
 - `step4_splice.json`
 - `uncommitted_inputs_sha256.json`
+
+### `results/oracle_cost/m_lock/combo/` (20): Combination build C3 + S1 + E3 + A1 (11 Dec): cuts, checks, assembly, unlookup, redesign, batch overlap, price_fixed, lock_m, bias, 8/8 replays, control
+
+Numbers: meas depths, checks and replays, comp M and bias. See COMBO.md.
+
+- `batch_overlap.json`
+- `bias_lock.json`
+- `bias_lock_lever.json`
+- `combo_checks.json`
+- `combo_cuts.json`
+- `control_lock_m.json`
+- `copy_redesign.json`
+- `lock_m.json`
+- `phase_check.json`
+- `phase_oracle_price.json`
+- `price_fixed.json`
+- `replacements.json`
+- `replay8_wtree_s0.json`
+- `replay8_wv4_s0.json`
+- `run_stack_combo.sh`
+- `step4_splice.json`
+- `step5_assign.json`
+- `step6_assemble.json`
+- `uncommitted_inputs_sha256.json`
+- `unlookup.json`
 
 ### `results/oracle_cost/m_lock/f300/` (14): THE LOCKED BUILD (fused, $27.31 cap): tail cuts, assembly, unlookup, redesign, batch overlap, price_fixed, lock_m, 8/8 replays
 

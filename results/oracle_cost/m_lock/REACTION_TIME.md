@@ -51,6 +51,22 @@ Same circuit, same N, same depths; only t changes. Free is supply-bound at 100 n
 The 100 ns row is the locked value (`LOCKED.json`); the scaled rows reproduce it exactly at t = 100 ns.
 Break-even times to one decimal: free 268.4 ns, multi 201.7 ns, tree 129.2 ns.
 
+## The combination build (added 11 Dec, `combo/COMBO.md`, not the lock)
+
+The build with the four depth cuts C3 + S1 + E3 + A1 needs 406 layers per call (multi) and 643 (tree) instead of
+524 and 822 (meas). Same formula, same N; its T supply is 336.85 layers at 100 ns, and free is depth bound (302
+layers) above about 111.5 ns.
+
+| Layer time t | Free | **Multi** | Tree |
+|---|---:|---:|---:|
+| 100 ns | 3.211 | **3.857** | 6.069 |
+| break-even, M = 10 | 346.5 ns | **259.3 ns** | 164.8 ns |
+| 1 µs | 28.9 | **38.6** | 60.7 |
+| 10 µs | 288.6 | **385.7** | 606.9 |
+
+All comp from meas depths, linear scaling as above. The break-even time moves from about 202 ns to about 259 ns
+(multi). At 1 µs the build is still about 3.9x above M = 10; M = 10 at 1 µs needs about 100 layers per call (comp).
+
 ## Why about 1 µs is the shortest defensible layer today
 
 - A layer must still read out, decode and signal the choice. Fowler states that the 100 ns result "is

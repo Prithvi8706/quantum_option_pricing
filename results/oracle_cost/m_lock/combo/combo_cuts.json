@@ -1,0 +1,95 @@
+{
+ "cuts": [
+  "C3",
+  "S1",
+  "E3",
+  "A1"
+ ],
+ "base": "/home/user/work/scratch/oracle/f300",
+ "e3_proof": {
+  "method": "exhaustive over all 8192 x 8192 (a, b): |p_lin - p_locked| <= D(a); |p_locked - E(ft)| <= TP (narrow_exp table and floor terms); alpha = max_a (TP + D(a)) / A_exact[a] + truncation, rounded up by 1e-20 relative",
+  "line": {
+   "c0": "0.999999999552633579898633316629",
+   "slope": "0.0000000103291347970360209924989275002",
+   "half_gap": 4.473664201013667e-10
+  },
+  "A0_bits": 41,
+  "A1_bits": 28,
+  "max_abs_diff_units": 985,
+  "p_lin_range": [
+   1099511627284,
+   2199023231854
+  ],
+  "p_lin_below_2_41": true,
+  "TP_units": 2.499620066850916,
+  "alpha_upper_text": "0.0000000107793435301428311570287546472336851",
+  "alpha_locked_text": "0.000000010330340899438238542084003468",
+  "alpha_increase": 4.4900263070459263e-10
+ },
+ "rewrite": {
+  "exps": 416,
+  "cmul_rows": 468,
+  "csum_rebuilt": 8,
+  "avg_w": 54,
+  "avg_n": 416,
+  "avg_constant": -45739683715481600,
+  "D": 3792734573687734272,
+  "flags": 52
+ },
+ "A1": {
+  "z_interval": [
+   -44351072336706568,
+   3183341214310641664
+  ],
+  "z_below_2_62": true,
+  "D": 3792734573687734272,
+  "S_C_upper": 6976075787998375936
+ },
+ "graph_check": {
+  "samples": 6,
+  "kept_values": 4683,
+  "kept_equal": true,
+  "exp_formula_equal": true,
+  "exp_max_diff_vs_locked_formula_units": 951,
+  "shift_equal": true,
+  "prefix_max_drop_units": 44,
+  "prefix_within_pairs": true,
+  "rows_sum_equal": true,
+  "af_differs": 0,
+  "z_max_abs_diff": 7118720,
+  "ok": true
+ },
+ "calls": {
+  "before": 6721,
+  "after": 6305,
+  "by_op": {
+   "const": 3,
+   "lookup": 884,
+   "lt": 520,
+   "select": 468,
+   "bits": 1716,
+   "add": 468,
+   "cmulrows": 468,
+   "csum": 60,
+   "clip": 416,
+   "madd": 416,
+   "onehot": 416,
+   "ohshift": 416,
+   "cmul": 52,
+   "avgrows": 1,
+   "allflags": 1
+  }
+ },
+ "selector": {
+  "c": 183459,
+  "b": 71,
+  "yb": 62,
+  "D": 3792734573687734272,
+  "builder": "fused",
+  "check": {
+   "cases": 641,
+   "failures": 0,
+   "qubits": 2994
+  }
+ }
+}

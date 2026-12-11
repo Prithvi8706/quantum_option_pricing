@@ -10,6 +10,25 @@ Head 77d0b0e4 + the review fixes + the five tail cuts (fold, barrier, topbit, me
 the $27.31 payoff cap (c = 300, N = 82,950), the light in-place selector 183459 / 2^71 (yb 62,
 9 one-bits, rho 2.38e-8), and the phase oracle (one selector per iterate instead of two).
 
+## Combination build C3 + S1 + E3 + A1 (added 11 Dec, branch `combo-c3s1e3a1`, not the lock)
+
+Four depth cuts on top of this build, built into the gate list and replayed: the correlation multiply without
+its final adder (C3), a one-hot exp shift (S1), a linear second exp table (E3) and a carry-save average compare
+(A1). Details, checks and reproduce commands: `combo/COMBO.md`. The locked numbers below are unchanged; this
+build sits next to them until it is reviewed.
+
+| | Lock | Combination build |
+|---|---:|---:|
+| Layers per call, multi / tree | 524 / 822 | 406 / 643 (meas) |
+| M multi at 100 ns / 1 us | 4.958 / 49.6 | 3.857 / 38.6 (comp) |
+| M tree / free at 100 ns | 7.740 / 3.929 | 6.069 / 3.211 (comp) |
+| Reaction time for M = 10, multi | 201.7 ns | 259.3 ns (comp) |
+| Bias | 3.432e-4 | 3.507e-4 (comp) |
+| 8-seed replay, wv4_s0 and wtree_s0 | 8/8, 8/8 | 8/8, 8/8 (meas) |
+
+No file hashed in `LOCKED.json` was edited; the combination runs the pinned modules through a new wrapper,
+`research/oracle_cost/combo_run.py`, which is the first thing to review.
+
 ## M under the review-fixed depth models (copies and erases charged, fixed tree rule)
 
 | Price | Rebuilt gates (serial) | With batch overlap (pricing only) |
