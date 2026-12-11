@@ -58,8 +58,10 @@ multi 9.437, tree 16.433, multi_all 144.2. Under the older models: 6.870 / 9.459
    replay sees.
 3. A2a with the capped payoff bound H_price; the tail delta adds to the failure probability; PRNG
    independence is assumed (as in U1).
-4. The 100 ns layer time v4 assumes. Published surface-code layer times are nearer 1 us, which
-   multiplies M by about 10.
+4. The 100 ns layer time v4 assumes. (Updated 11 Dec, see `REACTION_TIME.md`.) 100 ns is Fowler's
+   2012 idealised limit with instant decoding. v4's layer is a reaction step, and published reaction
+   times are 1 us (optimistic) to 10 us (common), giving multi M 49.6 to 495.8 (comp, linear scaling).
+   The build beats classical (M < 10) only at a layer time of about 202 ns or less (multi).
 5. multi_all: if every 2-qubit Clifford costs a layer, M is about 110.
 6. From the cuts work: the old bias gap 1.777e-4 vs 2.130e-4 is still unexplained.
 

@@ -16,6 +16,10 @@ Review column: **R1..R6** read these first, in order. **new** is new code that o
 M multi-target CNOT 4.958 with batch overlap (5.052 serial), CX tree 7.740, copies free 3.929,
 every 2-qubit Clifford charged 110.2; bias 3.432e-4 of 5.5e-4. All comp from meas depths.
 
+These M values hold at a 100 ns logical layer, Fowler's 2012 idealised limit with instant decoding. At published
+reaction times of 1 us and 10 us, multi M is 49.6 and 495.8; the build beats classical (M < 10) only at about 202 ns
+or less (comp, linear scaling; `results/oracle_cost/m_lock/REACTION_TIME.md`, added 11 Dec).
+
 ## Suggested review order
 
 1. `research/oracle_cost/selector_ip.py`: the in-place carry-save selector (the one part to hand-check).
@@ -31,13 +35,15 @@ every 2-qubit Clifford charged 110.2; bias 3.432e-4 of 5.5e-4. All comp from mea
 - [ ] Batch overlap and consts are pricing changes; only the serial schedule is replayed.
 - [ ] A2a with the capped payoff bound H_price; the tail delta (1e-4) adds to the failure probability; PRNG
       independence is assumed (as in U1).
-- [ ] 100 ns layer time. Published surface-code layer times are nearer 1 us, which multiplies M by about 10.
+- [ ] 100 ns layer time. It is Fowler's 2012 idealised limit; published reaction times are 1 to 10 us (multi M 49.6
+      to 495.8). Break-even M = 10 needs about 202 ns (multi), 129 ns (tree), 268 ns (free). See `REACTION_TIME.md`.
 - [ ] multi_all: if every 2-qubit Clifford costs a layer, M is about 110.
 - [ ] The old bias gap, 1.777e-4 vs 2.130e-4, is still unexplained.
 - [ ] Human review of P2, A2a and U1 remains the gate for any claim.
 
 `LOCKED.md` still says "local only, not pushed" in its title; it was written before this push and is left
-unchanged so its hash in `LOCKED.json` stays valid.
+unchanged so its hash in `LOCKED.json` stays valid. (Checked 11 Dec: `LOCKED.json` holds no hash of `LOCKED.md`;
+its file hashes cover results and scripts only. So the 11 Dec edit to item 4 of `LOCKED.md` breaks no pin.)
 
 ## Checks rerun on this tree before the push
 
@@ -189,6 +195,7 @@ unchanged so its hash in `LOCKED.json` stays valid.
 | `results/oracle_cost/lever3_run001/README.md` | Lever 3: ZX full_reduce and TODD on the step 7 leaves | see the file | doc |
 | `results/oracle_cost/lever5_run001/README.md` | Lever 5: the remaining carry-over levers at step 7 | see the file | doc |
 | `results/oracle_cost/m_lock/LOCKED.md` | M lock, Dec 7 2026 (branch `lock`, local only, not pushed) | see the file | doc |
+| `results/oracle_cost/m_lock/REACTION_TIME.md` | Added 11 Dec: the lock's claim restated with the layer time as a condition (M at 100 ns, 1 us, 10 us; break-even about 202 ns) | comp (linear scaling of the locked M) | doc |
 
 ## Results (JSON, logs, numpy tables) (255)
 
