@@ -1,0 +1,234 @@
+{
+ "batches": 17,
+ "cap": 10000000,
+ "critical_path_forward": 150,
+ "financial": {
+  "ccx": 12101884,
+  "toffoli_depth": 334
+ },
+ "financial_step5": {
+  "ccx": 24037880,
+  "toffoli_depth": 580
+ },
+ "iterate": {
+  "ccx": 12135894,
+  "t_count": 84951258,
+  "toffoli_depth": 382
+ },
+ "iterate_step5": {
+  "ccx": 24105900,
+  "toffoli_depth": 675
+ },
+ "leaves": "/home/user/work/scratch/oracle/fc_mbu/leaves",
+ "library_totals": {
+  "ccx": 201610,
+  "ccx_mbu": 100847,
+  "mbu": 100487,
+  "mbu_direct": 86568,
+  "mbu_pool": 13919,
+  "noop_ccx": 276,
+  "pool_peak": 13902
+ },
+ "logical_qubits": 9988081,
+ "reflection": {
+  "depth": 30,
+  "depth_mbu": 15,
+  "lanes": [
+   {
+    "ok": true,
+    "ones": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "random": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "zeros": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    }
+   },
+   {
+    "ok": true,
+    "ones": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "random": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "zeros": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    }
+   }
+  ],
+  "static": {
+   "io_wires_differing": 0,
+   "mbu_proved": 30958,
+   "unproved_clean_wires": 0
+  },
+  "stats": {
+   "ccx": 61916,
+   "ccx_mbu": 30958,
+   "depth": 30,
+   "depth_mbu": 15,
+   "mbu": 30958,
+   "mbu_direct": 30958,
+   "mbu_pool": 0,
+   "noop_ccx": 0,
+   "pool_peak": 0,
+   "pool_qubits": 0
+  }
+ },
+ "schema": "oracle-cost-step6-mbu-v1",
+ "selector": {
+  "depth": 32,
+  "depth_mbu": 16,
+  "exhaustive_small": [
+   {
+    "args": [
+     3,
+     3,
+     6,
+     5
+    ],
+    "cases": 4096,
+    "ccx": 54,
+    "ccx_mbu": 27,
+    "ok": true
+   },
+   {
+    "args": [
+     3,
+     13,
+     8,
+     9
+    ],
+    "cases": 16384,
+    "ccx": 78,
+    "ccx_mbu": 39,
+    "ok": true
+   },
+   {
+    "args": [
+     4,
+     11,
+     9,
+     20
+    ],
+    "cases": 131072,
+    "ccx": 92,
+    "ccx_mbu": 46,
+    "ok": true
+   },
+   {
+    "args": [
+     3,
+     211,
+     11,
+     4
+    ],
+    "cases": 131072,
+    "ccx": 124,
+    "ccx_mbu": 62,
+    "ok": true
+   },
+   {
+    "args": [
+     4,
+     5,
+     7,
+     0
+    ],
+    "cases": 32768,
+    "ccx": 64,
+    "ccx_mbu": 32,
+    "ok": true
+   }
+  ],
+  "lanes": [
+   {
+    "ok": true,
+    "ones": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "random": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "zeros": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    }
+   },
+   {
+    "ok": true,
+    "ones": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "random": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    },
+    "zeros": {
+     "bits_equal": true,
+     "mbu_mismatch": 0,
+     "phases_equal": true,
+     "pool_clean": true
+    }
+   }
+  ],
+  "selector_D": 3792734573687734272,
+  "selector_build": "fused",
+  "static": {
+   "io_wires_differing": 0,
+   "mbu_proved": 1526,
+   "unproved_clean_wires": 0
+  },
+  "stats": {
+   "ccx": 3052,
+   "ccx_mbu": 1526,
+   "depth": 32,
+   "depth_mbu": 16,
+   "mbu": 1526,
+   "mbu_direct": 1452,
+   "mbu_pool": 74,
+   "noop_ccx": 0,
+   "pool_peak": 74,
+   "pool_qubits": 74
+  }
+ },
+ "step5": "/home/user/work/scratch/oracle/fc",
+ "step5_logical_qubits": 9690049,
+ "supply_depth": 485.43576,
+ "window_m": 9.359833483738674,
+ "window_m_depth_only": 8.185110596016804,
+ "window_m_step5": 14.797581517636464
+}

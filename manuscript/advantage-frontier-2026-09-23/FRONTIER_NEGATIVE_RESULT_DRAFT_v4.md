@@ -1,5 +1,7 @@
 # No certified tenfold: a scoped negative result and frontier for quantum pricing of a knock-out basket
 
+> **Historical snapshot.** The v4 analysis predates the charged combination result. Its tables, floors and conclusions require re-evaluation. The capped hardware allocation is 0.0068. Read the [capped candidate](../../results/oracle_cost/m_lock/CANDIDATE.md) for current assumptions, figures and release checks.
+
 **Draft manuscript v4.** 22 October 2026. Affiliation: VIT Vellore.
 
 This is an **AI-assisted draft**. It does not assert author names, review outcome or submission.

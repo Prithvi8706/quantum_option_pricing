@@ -1,0 +1,315 @@
+{
+ "a01_crosscheck": {
+  "correlation": {
+   "a01": 59480512,
+   "equal": true,
+   "ours": 59480512
+  },
+  "path_payoff": {
+   "a01": 1927210642,
+   "equal": true,
+   "ours": 1927210642
+  },
+  "scalar_normals": {
+   "a01": 2280744060,
+   "equal": true,
+   "ours": 2280744060
+  }
+ },
+ "builder_rebuild_equals_target": true,
+ "by_stage_and_op": {
+  "clip/const": {
+   "calls": 2,
+   "t_count": 0
+  },
+  "clip/lt": {
+   "calls": 832,
+   "t_count": 3401216
+  },
+  "clip/select": {
+   "calls": 832,
+   "t_count": 1677312
+  },
+  "correlation/add": {
+   "calls": 832,
+   "t_count": 3354624
+  },
+  "correlation/cmul": {
+   "calls": 468,
+   "t_count": 56125888
+  },
+  "correlation/const": {
+   "calls": 1,
+   "t_count": 0
+  },
+  "exp/add": {
+   "calls": 4992,
+   "t_count": 20127744
+  },
+  "exp/bits": {
+   "calls": 832,
+   "t_count": 0
+  },
+  "exp/cmul": {
+   "calls": 832,
+   "t_count": 35386624
+  },
+  "exp/const": {
+   "calls": 11,
+   "t_count": 0
+  },
+  "exp/mul": {
+   "calls": 6240,
+   "t_count": 1846114816
+  },
+  "exp/shift": {
+   "calls": 416,
+   "t_count": 6790784
+  },
+  "exp/sub": {
+   "calls": 416,
+   "t_count": 1677312
+  },
+  "normals/add": {
+   "calls": 6786,
+   "t_count": 27361152
+  },
+  "normals/bits": {
+   "calls": 2340,
+   "t_count": 0
+  },
+  "normals/cmul": {
+   "calls": 468,
+   "t_count": 2555280
+  },
+  "normals/const": {
+   "calls": 8,
+   "t_count": 0
+  },
+  "normals/lookup": {
+   "calls": 702,
+   "t_count": 1009008
+  },
+  "normals/lt": {
+   "calls": 1638,
+   "t_count": 6696144
+  },
+  "normals/msb": {
+   "calls": 234,
+   "t_count": 943488
+  },
+  "normals/mul": {
+   "calls": 5616,
+   "t_count": 2203807200
+  },
+  "normals/positive": {
+   "calls": 234,
+   "t_count": 232596
+  },
+  "normals/select": {
+   "calls": 1638,
+   "t_count": 3302208
+  },
+  "normals/shift": {
+   "calls": 234,
+   "t_count": 3819816
+  },
+  "normals/sqrt": {
+   "calls": 234,
+   "t_count": 25356240
+  },
+  "normals/sub": {
+   "calls": 1404,
+   "t_count": 5660928
+  },
+  "prefix/add": {
+   "calls": 2000,
+   "t_count": 8064000
+  },
+  "prefix/const": {
+   "calls": 1,
+   "t_count": 0
+  },
+  "shared/const": {
+   "calls": 2,
+   "t_count": 0
+  },
+  "tail/add": {
+   "calls": 779,
+   "t_count": 3140928
+  },
+  "tail/cmul": {
+   "calls": 54,
+   "t_count": 507472
+  },
+  "tail/const": {
+   "calls": 2,
+   "t_count": 0
+  },
+  "tail/lt": {
+   "calls": 52,
+   "t_count": 212576
+  },
+  "tail/positive": {
+   "calls": 1,
+   "t_count": 994
+  },
+  "tail/select": {
+   "calls": 52,
+   "t_count": 104832
+  },
+  "tail/sub": {
+   "calls": 1,
+   "t_count": 4032
+  }
+ },
+ "case": "B8x52",
+ "floor": {
+  "mapping": {
+   "clip": [
+    "clip"
+   ],
+   "correlation": [
+    "increments"
+   ],
+   "exp": [
+    "exp"
+   ],
+   "normals": [
+    "loader"
+   ],
+   "prefix": [
+    "date_prefix",
+    "carry"
+   ],
+   "tail": [
+    "barrier_and_payoff"
+   ]
+  },
+  "stages": {
+   "barrier_and_payoff": {
+    "ands_call": 145360,
+    "fwd_depth": null
+   },
+   "carry_propagate": {
+    "ands_call": 687232,
+    "fwd_depth": 8
+   },
+   "clip": {
+    "ands_call": 479232,
+    "fwd_depth": 9
+   },
+   "date_prefix": {
+    "ands_call": 718848,
+    "fwd_depth": 12
+   },
+   "exp": {
+    "ands_call": 26933504,
+    "fwd_depth": 84
+   },
+   "increments": {
+    "ands_call": 1317888,
+    "fwd_depth": 7
+   },
+   "loader": {
+    "ands_call": 27118728,
+    "fwd_depth": 76
+   }
+  },
+  "totals": {
+   "call_ands": 57400792,
+   "call_depth": 760
+  }
+ },
+ "inputs": {
+  "results/claim_debts_20261022/c11/run001/iterate_compile.json": "f6b25702f4df27e7d128c4ea331bd6381743d1a85190b801a56dd273ccfa5ae6",
+  "results/limitation_program_20261001/A01_run014/B8x52_min-depth_trial_ledger.json": "2b1401c20fd7f26faa5f8ce1b10b9209c16f7dfa8184dbcd056fc74a566016bb",
+  "results/limitation_program_20261001/A10_coefficient_run001/B8x52/min-depth/schedule_capped.json": "1a94a9ef56d9d982fa54a97289710129e119fea24c92ce6e835784028d555c71",
+  "results/limitation_program_20261001/A10_coefficient_run001/B8x52/min-depth/source.json": "b1a920b5cf3f20775ab042f43368bc2fc578bfeef7488c00d8d9ce4ad26a6ef8",
+  "results/limitation_program_20261001/A10_coefficient_run001/B8x52/min-depth/target.json": "267dcaa74aa9dd5cb1339c65006b122389331f42f0002f483bd6eed05c31090b"
+ },
+ "iterate": {
+  "ccx": 609665674,
+  "reflection_toffoli_depth": 30056,
+  "selector_toffoli_depth_each": 1008,
+  "t_count": 4267659718,
+  "toffoli_depth": 201263
+ },
+ "schema": "oracle-cost-ledger-v1",
+ "shared_examples": [
+  {
+   "memberships": [
+    "normals",
+    "tail"
+   ],
+   "node": 13,
+   "op": "const"
+  },
+  {
+   "memberships": [
+    "normals",
+    "exp"
+   ],
+   "node": 16,
+   "op": "const"
+  }
+ ],
+ "shared_nodes": 2,
+ "stages": {
+  "clip": {
+   "batch_owner_toffoli_depth": 2336,
+   "calls": 1666,
+   "ccx": 725504,
+   "critical_path_toffoli_depth": 1744,
+   "t_count": 5078528
+  },
+  "correlation": {
+   "batch_owner_toffoli_depth": 19088,
+   "calls": 1301,
+   "ccx": 8497216,
+   "critical_path_toffoli_depth": 19088,
+   "t_count": 59480512
+  },
+  "exp": {
+   "batch_owner_toffoli_depth": 48384,
+   "calls": 13739,
+   "ccx": 272871040,
+   "critical_path_toffoli_depth": 8536,
+   "t_count": 1910097280
+  },
+  "normals": {
+   "batch_owner_toffoli_depth": 71494,
+   "calls": 21536,
+   "ccx": 325820580,
+   "critical_path_toffoli_depth": 36354,
+   "t_count": 2280744060
+  },
+  "prefix": {
+   "batch_owner_toffoli_depth": 576,
+   "calls": 2001,
+   "ccx": 1152000,
+   "critical_path_toffoli_depth": 3456,
+   "t_count": 8064000
+  },
+  "shared": {
+   "batch_owner_toffoli_depth": 0,
+   "calls": 2,
+   "ccx": 0,
+   "critical_path_toffoli_depth": 0,
+   "t_count": 0
+  },
+  "tail": {
+   "batch_owner_toffoli_depth": 27312,
+   "calls": 941,
+   "ccx": 567262,
+   "critical_path_toffoli_depth": 23878,
+   "t_count": 3970834
+  }
+ },
+ "totals": {
+  "ccx": 609633602,
+  "t_count": 4267435214,
+  "toffoli_depth_batched": 169190,
+  "toffoli_depth_dependency_only": 93056
+ }
+}

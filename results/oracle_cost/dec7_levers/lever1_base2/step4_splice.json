@@ -1,0 +1,216 @@
+{
+ "base": "/home/user/scratch/oracle/s4_lookup_1e7",
+ "batches": 45,
+ "cap": 10000000,
+ "financial": {
+  "ccx": 57482158,
+  "clifford_cx": 13148905450,
+  "clifford_h": 114964316,
+  "clifford_t_depth": 135122,
+  "cx": 12804012502,
+  "source_gates": 12863529250,
+  "t_count": 402375106,
+  "t_depth": 12700,
+  "toffoli_depth": 3496,
+  "x": 2034590
+ },
+ "iterate": {
+  "ccx": 57546054,
+  "clifford_cx": 13149293440,
+  "clifford_cz": 2,
+  "clifford_h": 115153990,
+  "clifford_t_depth": 159634,
+  "clifford_z": 1,
+  "cx": 12804017116,
+  "cz": 2,
+  "h": 61882,
+  "source_gates": 12863721527,
+  "t_count": 402822378,
+  "t_depth": 20883,
+  "toffoli_depth": 5543,
+  "x": 2096472,
+  "z": 1
+ },
+ "leaf_toffoli_depth": {
+  "06d606ce57e130750c11": 0,
+  "0a6de0d280a81655f628": 2,
+  "0bdab168c5bee673bae3": 0,
+  "0f1f39224399cac3960e": 0,
+  "10f6d76a1a6e300aa029": 1,
+  "19ef12562cdcaf075dd2": 0,
+  "25bbaff697d11351944d": 0,
+  "3520265b073f6b788bf4": 74,
+  "35632243de2351ab7b0b": 36,
+  "38221f01b8d0e5adb4ed": 62,
+  "3d2e95889dc810acb50f": 60,
+  "41be12b5d7a4a99e872a": 28,
+  "44e35bf04ba3732a1cd4": 0,
+  "5f067cbfb1bc73f9c9d9": 24,
+  "72ee8b9fb33e65f8d9e7": 0,
+  "73b1305ffb26ed4e3f1c": 0,
+  "95fb902bd8df318d1b30": 0,
+  "a064fbecb1cf5eba5650": 0,
+  "a2102e08cb72e2a89a3c": 36,
+  "a3ac52564cfc5ccc61a4": 0,
+  "b4dad3839097ecaca524": 60,
+  "b78dffdb0f929f1f51e9": 20,
+  "b9067a9160db740cd5b0": 0,
+  "b993ea6997dc809002a0": 0,
+  "c78263aaf7cdd1d5acc0": 60,
+  "d96fbbe34ee835f4192f": 34,
+  "dfe19335ea8e656eae49": 0,
+  "e3a78ee20a41b5a6ac08": 26,
+  "e663637cc248176416ab": 70,
+  "eb11b809bde6518ebab7": 0,
+  "fd3955d65abd5e23f4e6": 24
+ },
+ "lever": 1,
+ "method": "base-2 exponential, 1/ln2 folded into the log-price constants",
+ "proofs": {
+  "constants": {
+   "clip_hi": {
+    "base2_value": 12,
+    "new": 13194139533312,
+    "old": 9145480617430
+   },
+   "clip_lo": {
+    "base2_value": -16,
+    "new": -17592186044416,
+    "old": -12193974156573
+   },
+   "common": {
+    "log_domain_error_upper": 1.8542255546886106e-13,
+    "log_domain_error_upper_text": "1.85422555468861066802715926808e-13",
+    "new": 41737260895,
+    "old": 28930064714
+   },
+   "drift": {
+    "log_domain_error_upper": 9.55659326231008e-14,
+    "log_domain_error_upper_text": "9.55659326231008005809580678806e-14",
+    "new": -457574992,
+    "old": -317166816
+   },
+   "idio": {
+    "log_domain_error_upper": 2.8003358888637906e-13,
+    "log_domain_error_upper_text": "2.80033588886379056084547355621e-13",
+    "new": 51117496227,
+    "old": 35431948387
+   },
+   "initial": {
+    "log_domain_error_upper": 8.780593744584228e-14,
+    "log_domain_error_upper_text": "8.78059374458422789487986667218e-14",
+    "new": 7304997133929,
+    "old": 5063438167381
+   }
+  },
+  "error": {
+   "abs_error_ulp_upper": 4.499534326063953,
+   "alpha_upper": 4.092302630000589e-12,
+   "alpha_upper_text": "4.09230263000058868411769726905e-12",
+   "table_rounding": {
+    "exp_hi": 0.4998581272561523,
+    "exp_lo": 0.49994655100966917,
+    "exp_mid": 0.4999021205884979
+   },
+   "v_top": 2199023244194.6094
+  },
+  "log_chain_ops": {
+   "add": 2832,
+   "cmul": 468,
+   "const": 4,
+   "lt": 832,
+   "select": 832
+  },
+  "lookup_leaves": {
+   "exp_hi": {
+    "ccx": 3274,
+    "key": "e3a78ee20a41b5a6ac08",
+    "qubits": 4483,
+    "toffoli_depth": 26
+   },
+   "exp_lo": {
+    "ccx": 1410,
+    "key": "5f067cbfb1bc73f9c9d9",
+    "qubits": 2079,
+    "toffoli_depth": 24
+   },
+   "exp_mid": {
+    "ccx": 1800,
+    "key": "fd3955d65abd5e23f4e6",
+    "qubits": 2482,
+    "toffoli_depth": 24
+   }
+  },
+  "sampled": {
+   "max_relative_error": 2.805628450249039e-12,
+   "points": 200009
+  },
+  "tables": {
+   "exp_hi": {
+    "entries": 16384,
+    "max_rounding_error": 0.4998581272561523,
+    "max_value": 2198930224880,
+    "max_value_bits": 41
+   },
+   "exp_lo": {
+    "entries": 8192,
+    "max_rounding_error": 0.49994655100966917,
+    "max_value": 5678,
+    "max_value_bits": 13
+   },
+   "exp_mid": {
+    "entries": 8192,
+    "max_rounding_error": 0.4999021205884979,
+    "max_value": 46511625,
+    "max_value_bits": 26
+   }
+  },
+  "wallace_cmul": {
+   "common": {
+    "base_ccx": 11708,
+    "cases": 390,
+    "ccx": 3460,
+    "gate_sha256": "a002b0096eca6e4b4fde5726160aacebcdc5d5cebf99e13fba0b9d40a5aed8a2",
+    "ok": true,
+    "qubits": 3044
+   },
+   "idio": {
+    "base_ccx": 11036,
+    "cases": 390,
+    "ccx": 4512,
+    "gate_sha256": "86abf81eb8d48fd8bb23010ff4ff5bc13c1bbbfd60856ee9d27ebfc519da187d",
+    "ok": true,
+    "qubits": 3828
+   }
+  }
+ },
+ "random_bits": 30888,
+ "removed_ops": {
+  "add": 416,
+  "bits": 416,
+  "cmul": 832,
+  "sub": 416
+ },
+ "schedule_resources": {
+  "ccx": 605781242,
+  "ccx_expansion": "exact 7 T and 6 CX, 2 H per CCX; no relative-phase substitution",
+  "clifford_cx": 4331579452,
+  "clifford_h": 1211562484,
+  "clifford_t_depth": 135125,
+  "cx": 696892000,
+  "logical_qubits": 9998487,
+  "max_reused_scratch_qubits": 9264328,
+  "output_words": 1,
+  "random_hadamards": 30888,
+  "source_gates": 1313280128,
+  "ssa_words": 46802,
+  "t_count": 4240468694,
+  "t_depth": 12700,
+  "t_depth_schedule": "Compact exact SSA; memory-capped independent leaf batches",
+  "x": 10606886
+ },
+ "schema": "oracle-cost-lever1-base2-v1",
+ "supply_depth": 2301.84216,
+ "window_m": 66.79873535724604,
+ "window_m_depth_only": 66.79873535724604
+}

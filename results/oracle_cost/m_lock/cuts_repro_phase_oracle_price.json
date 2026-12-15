@@ -1,0 +1,682 @@
+{
+ "n_calls": 100924,
+ "selector_ccx_mbu": 873,
+ "step7_overhead": 597280,
+ "t_c": 8.886479314695709,
+ "fused": false,
+ "formula": "iterate = financial + selector + 1 + reflection (one selector less than before)",
+ "copy_redesign": "/home/claude/scratch/oracle/repro_cr",
+ "batch_overlap": "/home/claude/scratch/oracle/repro_bo.json",
+ "schedules": {
+  "wmulti_s0": {
+   "serial": {
+    "free": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    },
+    "multi": {
+     "financial": 507,
+     "selector": 36,
+     "reflection": 15,
+     "iterate_before": 595,
+     "iterate": 559,
+     "supply_depth": 413.74284,
+     "d_eff": 559,
+     "binds": "depth",
+     "m": 6.415791224058261,
+     "m_before": 6.824644254750811
+    },
+    "tree": {
+     "financial": 834,
+     "selector": 47,
+     "reflection": 15,
+     "iterate_before": 944,
+     "iterate": 897,
+     "supply_depth": 413.74284,
+     "d_eff": 897,
+     "binds": "depth",
+     "m": 10.254466901116096,
+     "m_before": 10.78824724674248
+    },
+    "v4": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    }
+   }
+  },
+  "wmulti_s2": {
+   "serial": {
+    "free": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    },
+    "multi": {
+     "financial": 507,
+     "selector": 36,
+     "reflection": 15,
+     "iterate_before": 595,
+     "iterate": 559,
+     "supply_depth": 413.74284,
+     "d_eff": 559,
+     "binds": "depth",
+     "m": 6.415791224058261,
+     "m_before": 6.824644254750811
+    },
+    "tree": {
+     "financial": 834,
+     "selector": 47,
+     "reflection": 15,
+     "iterate_before": 944,
+     "iterate": 897,
+     "supply_depth": 413.74284,
+     "d_eff": 897,
+     "binds": "depth",
+     "m": 10.254466901116096,
+     "m_before": 10.78824724674248
+    },
+    "v4": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    }
+   }
+  },
+  "wtree_s0": {
+   "serial": {
+    "free": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    },
+    "multi": {
+     "financial": 507,
+     "selector": 36,
+     "reflection": 15,
+     "iterate_before": 595,
+     "iterate": 559,
+     "supply_depth": 413.74284,
+     "d_eff": 559,
+     "binds": "depth",
+     "m": 6.415791224058261,
+     "m_before": 6.824644254750811
+    },
+    "tree": {
+     "financial": 820,
+     "selector": 47,
+     "reflection": 15,
+     "iterate_before": 930,
+     "iterate": 883,
+     "supply_depth": 413.74284,
+     "d_eff": 883,
+     "binds": "depth",
+     "m": 10.095468500291215,
+     "m_before": 10.629248845917601
+    },
+    "v4": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    }
+   },
+   "both": {
+    "free": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    },
+    "multi": {
+     "financial": 499,
+     "selector": 36,
+     "reflection": 15,
+     "iterate_before": 587,
+     "iterate": 551,
+     "supply_depth": 413.74284,
+     "d_eff": 551,
+     "binds": "depth",
+     "m": 6.324934995015472,
+     "m_before": 6.733788025708022
+    },
+    "tree": {
+     "financial": 788,
+     "selector": 47,
+     "reflection": 15,
+     "iterate_before": 898,
+     "iterate": 851,
+     "supply_depth": 413.74284,
+     "d_eff": 851,
+     "binds": "depth",
+     "m": 9.73204358412006,
+     "m_before": 10.265823929746444
+    },
+    "v4": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    }
+   },
+   "consts": {
+    "free": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    },
+    "multi": {
+     "financial": 503,
+     "selector": 36,
+     "reflection": 15,
+     "iterate_before": 591,
+     "iterate": 555,
+     "supply_depth": 413.74284,
+     "d_eff": 555,
+     "binds": "depth",
+     "m": 6.370363109536866,
+     "m_before": 6.779216140229417
+    },
+    "tree": {
+     "financial": 796,
+     "selector": 47,
+     "reflection": 15,
+     "iterate_before": 906,
+     "iterate": 859,
+     "supply_depth": 413.74284,
+     "d_eff": 859,
+     "binds": "depth",
+     "m": 9.822899813162849,
+     "m_before": 10.356680158789235
+    },
+    "v4": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    }
+   },
+   "overlap": {
+    "free": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    },
+    "multi": {
+     "financial": 501,
+     "selector": 36,
+     "reflection": 15,
+     "iterate_before": 589,
+     "iterate": 553,
+     "supply_depth": 413.74284,
+     "d_eff": 553,
+     "binds": "depth",
+     "m": 6.347649052276169,
+     "m_before": 6.756502082968719
+    },
+    "tree": {
+     "financial": 800,
+     "selector": 47,
+     "reflection": 15,
+     "iterate_before": 910,
+     "iterate": 863,
+     "supply_depth": 413.74284,
+     "d_eff": 863,
+     "binds": "depth",
+     "m": 9.868327927684241,
+     "m_before": 10.402108273310628
+    },
+    "v4": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    }
+   }
+  },
+  "wtree_s2": {
+   "serial": {
+    "free": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    },
+    "multi": {
+     "financial": 507,
+     "selector": 36,
+     "reflection": 15,
+     "iterate_before": 595,
+     "iterate": 559,
+     "supply_depth": 413.74284,
+     "d_eff": 559,
+     "binds": "depth",
+     "m": 6.415791224058261,
+     "m_before": 6.824644254750811
+    },
+    "tree": {
+     "financial": 820,
+     "selector": 47,
+     "reflection": 15,
+     "iterate_before": 930,
+     "iterate": 883,
+     "supply_depth": 413.74284,
+     "d_eff": 883,
+     "binds": "depth",
+     "m": 10.095468500291215,
+     "m_before": 10.629248845917601
+    },
+    "v4": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    }
+   }
+  },
+  "wv4_s0": {
+   "serial": {
+    "free": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    },
+    "multi": {
+     "financial": 507,
+     "selector": 36,
+     "reflection": 15,
+     "iterate_before": 595,
+     "iterate": 559,
+     "supply_depth": 413.74284,
+     "d_eff": 559,
+     "binds": "depth",
+     "m": 6.415791224058261,
+     "m_before": 6.824644254750811
+    },
+    "tree": {
+     "financial": 834,
+     "selector": 47,
+     "reflection": 15,
+     "iterate_before": 944,
+     "iterate": 897,
+     "supply_depth": 413.74284,
+     "d_eff": 897,
+     "binds": "depth",
+     "m": 10.254466901116096,
+     "m_before": 10.78824724674248
+    },
+    "v4": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    }
+   },
+   "both": {
+    "free": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    },
+    "multi": {
+     "financial": 497,
+     "selector": 36,
+     "reflection": 15,
+     "iterate_before": 585,
+     "iterate": 549,
+     "supply_depth": 413.74284,
+     "d_eff": 549,
+     "binds": "depth",
+     "m": 6.302220937754775,
+     "m_before": 6.711073968447325
+    },
+    "tree": {
+     "financial": 798,
+     "selector": 47,
+     "reflection": 15,
+     "iterate_before": 908,
+     "iterate": 861,
+     "supply_depth": 413.74284,
+     "d_eff": 861,
+     "binds": "depth",
+     "m": 9.845613870423545,
+     "m_before": 10.379394216049931
+    },
+    "v4": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    }
+   },
+   "consts": {
+    "free": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    },
+    "multi": {
+     "financial": 503,
+     "selector": 36,
+     "reflection": 15,
+     "iterate_before": 591,
+     "iterate": 555,
+     "supply_depth": 413.74284,
+     "d_eff": 555,
+     "binds": "depth",
+     "m": 6.370363109536866,
+     "m_before": 6.779216140229417
+    },
+    "tree": {
+     "financial": 810,
+     "selector": 47,
+     "reflection": 15,
+     "iterate_before": 920,
+     "iterate": 873,
+     "supply_depth": 413.74284,
+     "d_eff": 873,
+     "binds": "depth",
+     "m": 9.981898213987728,
+     "m_before": 10.515678559614114
+    },
+    "v4": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    }
+   },
+   "overlap": {
+    "free": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    },
+    "multi": {
+     "financial": 499,
+     "selector": 36,
+     "reflection": 15,
+     "iterate_before": 587,
+     "iterate": 551,
+     "supply_depth": 413.74284,
+     "d_eff": 551,
+     "binds": "depth",
+     "m": 6.324934995015472,
+     "m_before": 6.733788025708022
+    },
+    "tree": {
+     "financial": 810,
+     "selector": 47,
+     "reflection": 15,
+     "iterate_before": 920,
+     "iterate": 873,
+     "supply_depth": 413.74284,
+     "d_eff": 873,
+     "binds": "depth",
+     "m": 9.981898213987728,
+     "m_before": 10.515678559614114
+    },
+    "v4": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    }
+   }
+  },
+  "wv4_s2": {
+   "serial": {
+    "free": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    },
+    "multi": {
+     "financial": 507,
+     "selector": 36,
+     "reflection": 15,
+     "iterate_before": 595,
+     "iterate": 559,
+     "supply_depth": 413.74284,
+     "d_eff": 559,
+     "binds": "depth",
+     "m": 6.415791224058261,
+     "m_before": 6.824644254750811
+    },
+    "tree": {
+     "financial": 834,
+     "selector": 47,
+     "reflection": 15,
+     "iterate_before": 944,
+     "iterate": 897,
+     "supply_depth": 413.74284,
+     "d_eff": 897,
+     "binds": "depth",
+     "m": 10.254466901116096,
+     "m_before": 10.78824724674248
+    },
+    "v4": {
+     "financial": 365,
+     "selector": 14,
+     "reflection": 15,
+     "iterate_before": 409,
+     "iterate": 395,
+     "supply_depth": 413.74284,
+     "d_eff": 413.74284,
+     "binds": "supply",
+     "m": 4.76610149917513,
+     "m_before": 4.766498086614901
+    }
+   }
+  }
+ },
+ "best": {
+  "free": {
+   "schedule": "wmulti_s0",
+   "variant": "serial",
+   "financial": 365,
+   "selector": 14,
+   "reflection": 15,
+   "iterate_before": 409,
+   "iterate": 395,
+   "supply_depth": 413.74284,
+   "d_eff": 413.74284,
+   "binds": "supply",
+   "m": 4.76610149917513,
+   "m_before": 4.766498086614901
+  },
+  "multi": {
+   "schedule": "wv4_s0",
+   "variant": "both",
+   "financial": 497,
+   "selector": 36,
+   "reflection": 15,
+   "iterate_before": 585,
+   "iterate": 549,
+   "supply_depth": 413.74284,
+   "d_eff": 549,
+   "binds": "depth",
+   "m": 6.302220937754775,
+   "m_before": 6.711073968447325
+  },
+  "tree": {
+   "schedule": "wtree_s0",
+   "variant": "both",
+   "financial": 788,
+   "selector": 47,
+   "reflection": 15,
+   "iterate_before": 898,
+   "iterate": 851,
+   "supply_depth": 413.74284,
+   "d_eff": 851,
+   "binds": "depth",
+   "m": 9.73204358412006,
+   "m_before": 10.265823929746444
+  },
+  "v4": {
+   "schedule": "wmulti_s0",
+   "variant": "serial",
+   "financial": 365,
+   "selector": 14,
+   "reflection": 15,
+   "iterate_before": 409,
+   "iterate": 395,
+   "supply_depth": 413.74284,
+   "d_eff": 413.74284,
+   "binds": "supply",
+   "m": 4.76610149917513,
+   "m_before": 4.766498086614901
+  }
+ }
+}

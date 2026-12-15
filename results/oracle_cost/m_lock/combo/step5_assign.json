@@ -1,0 +1,283 @@
+{
+ "base": "/home/user/work/scratch/oracle/f300",
+ "batches": 16,
+ "candidates": 0,
+ "cap": 10000000,
+ "checks": {
+  "022ebcb4039dbf2b7f7c": {
+   "cases": 32,
+   "ccx": 100,
+   "copy_priced_depth": [
+    {
+     "free": 6,
+     "multi": 12,
+     "tree": 18,
+     "v4": 6
+    },
+    [
+     101,
+     101,
+     0
+    ]
+   ],
+   "kind": "onehot",
+   "ok": true,
+   "params": {},
+   "qubits": 258,
+   "toffoli_depth": 6
+  },
+  "11b8645430443d576db1": {
+   "bits": [
+    41,
+    28
+   ],
+   "ccx": 3090,
+   "kind": "lookup2",
+   "qubits": 3887,
+   "toffoli_depth": 24
+  },
+  "3c7a84f2eb98fec8944d": {
+   "cases": 254,
+   "ccx": 102,
+   "copy_priced_depth": [
+    {
+     "free": 12,
+     "multi": 12,
+     "tree": 12,
+     "v4": 12
+    },
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kind": "allflags",
+   "ok": true,
+   "qubits": 3867,
+   "toffoli_depth": 12
+  },
+  "48117687f8de216c888d": {
+   "cases": 609,
+   "ccx": 1774,
+   "copy_priced_depth": [
+    {
+     "free": 12,
+     "multi": 14,
+     "tree": 18,
+     "v4": 12
+    },
+    [
+     364,
+     364,
+     0
+    ]
+   ],
+   "kind": "cmulrows",
+   "ok": true,
+   "params": {
+    "c": 51117496227
+   },
+   "qubits": 2148,
+   "toffoli_depth": 12
+  },
+  "98f2128a98bec6112b07": {
+   "cases": 1885,
+   "ccx": 2106,
+   "copy_priced_depth": [
+    {
+     "free": 2,
+     "multi": 4,
+     "tree": 14,
+     "v4": 2
+    },
+    [
+     2106,
+     2106,
+     0
+    ]
+   ],
+   "kind": "ohshift",
+   "ok": true,
+   "params": {},
+   "qubits": 3335,
+   "toffoli_depth": 2
+  },
+  "9b869bf03fcbc917e0ed": {
+   "args": 208,
+   "cases": 125,
+   "ccx": 61458,
+   "copy_priced_depth": [
+    {
+     "free": 52,
+     "multi": 66,
+     "tree": 94,
+     "v4": 52
+    },
+    [
+     22793,
+     22793,
+     163
+    ]
+   ],
+   "kind": "csum",
+   "nested": true,
+   "ok": true,
+   "outputs": 52,
+   "qubits": 69530,
+   "scratch": 50810,
+   "toffoli_depth": 52,
+   "w": 47
+  },
+  "ad95e8bd4115b9ba148b": {
+   "args": 208,
+   "cases": 125,
+   "ccx": 61458,
+   "copy_priced_depth": [
+    {
+     "free": 52,
+     "multi": 66,
+     "tree": 94,
+     "v4": 52
+    },
+    [
+     22793,
+     22793,
+     163
+    ]
+   ],
+   "kind": "csum",
+   "nested": true,
+   "ok": true,
+   "outputs": 52,
+   "qubits": 69530,
+   "scratch": 50810,
+   "toffoli_depth": 52,
+   "w": 47
+  },
+  "ce47e52ff45f2f85ca7c": {
+   "cases": 29,
+   "ccx": 44702,
+   "copy_priced_depth": [
+    {
+     "free": 28,
+     "multi": 30,
+     "tree": 30,
+     "v4": 28
+    },
+    [
+     22464,
+     22464,
+     0
+    ]
+   ],
+   "kind": "avgrows",
+   "ok": true,
+   "params": {
+    "n": 416,
+    "w": 54
+   },
+   "qubits": 74911,
+   "toffoli_depth": 28
+  },
+  "d83f5803da2d229176da": {
+   "cases": 609,
+   "ccx": 1276,
+   "copy_priced_depth": [
+    {
+     "free": 12,
+     "multi": 14,
+     "tree": 18,
+     "v4": 12
+    },
+    [
+     220,
+     220,
+     0
+    ]
+   ],
+   "kind": "cmulrows",
+   "ok": true,
+   "params": {
+    "c": 41737260895
+   },
+   "qubits": 1613,
+   "toffoli_depth": 12
+  },
+  "e3f257e3156d059692c9": {
+   "cases": 308,
+   "ccx": 1858,
+   "copy_priced_depth": [
+    {
+     "free": 38,
+     "multi": 40,
+     "tree": 48,
+     "v4": 38
+    },
+    [
+     769,
+     769,
+     35
+    ]
+   ],
+   "kind": "madd",
+   "ok": true,
+   "params": {},
+   "qubits": 1910,
+   "toffoli_depth": 38
+  }
+ },
+ "critical_path_forward": 290,
+ "financial": {
+  "ccx": 24037880,
+  "clifford_cx": 12551557800,
+  "clifford_h": 48075760,
+  "clifford_t_depth": 40034,
+  "cx": 12407330520,
+  "source_gates": 12432775424,
+  "t_count": 168265160,
+  "t_depth": 2210,
+  "toffoli_depth": 580,
+  "x": 1407024
+ },
+ "iterate": {
+  "ccx": 24105900,
+  "clifford_cx": 12551996202,
+  "clifford_cz": 2,
+  "clifford_h": 48273718,
+  "clifford_t_depth": 41138,
+  "clifford_z": 1,
+  "cx": 12407360802,
+  "cz": 2,
+  "h": 61918,
+  "source_gates": 12432997971,
+  "t_count": 168741300,
+  "t_depth": 2581,
+  "toffoli_depth": 675,
+  "x": 1469348,
+  "z": 1
+ },
+ "logical_qubits": 9690049,
+ "margin": 0,
+ "mode": "combo-cuts",
+ "options": [
+  "C3",
+  "S1",
+  "E3",
+  "A1"
+ ],
+ "passes": 0,
+ "schema": "oracle-cost-step5-assign-v1",
+ "selector": {
+  "D": 3792734573687734272,
+  "b": 71,
+  "build": "fused",
+  "c": 183459,
+  "yb": 62
+ },
+ "selector_toffoli_depth": 32,
+ "supply_depth": 964.236,
+ "swaps": {},
+ "window_m": 14.797581517636464,
+ "window_m_depth_only": 11.512719984708951
+}
