@@ -19,7 +19,7 @@ notes, not re-derived here.
   and the classical comparator uses the same share (`research/frontier_classical_20261001/fit.py` SHARE = 0.45, used
   by `c2_timing.t_c`). `headline_m_probe.py` already lists e = eps as a named departure (zero_bias_e_eq_eps).
 - Used before this branch (meas): oracle 2.9015348537607025e-4 (`lever5_narrow_exp/d14_on_levers124/bias.json`,
-  reproduced exactly by `aux/bias_grid.py`) + $27.31 cap tail 5.2082e-5 (`results/call_count/tail_cert/r1`) =
+  reproduced exactly by `auxiliary/bias_grid.py`) + $27.31 cap tail 5.2082e-5 (`results/call_count/tail_cert/r1`) =
   3.4224e-4. Spare 2.0776e-4.
 - The "ln2 term 1.25857e-4" is not extra (read in the review text pasted on Dec 7). The review gives 1.25857e-4 as the
   corrected total of the old natural-log baseline (replacing 1.2581e-4) and says the base-2 lever stack already counts
@@ -89,7 +89,7 @@ Selector checks for 320 (meas, `cap320_final.json`): c = 211 reproduces 77d0b0e4
 
 ## Files
 
-`research/error_budget/`: budget.py, tail_cert_c.py, cap320_final.py, PREREG_cap320.md, aux/ (bias_grid.py,
+`research/error_budget/`: budget.py, tail_cert_c.py, cap320_final.py, PREREG_cap320.md, auxiliary/ (bias_grid.py,
 lookup_depth.py, lt_depth.py, sel_scan.py). `results/error_budget/`: budget.json, bias_grid.json, lookup_depth.json,
 sel_scan.json, cap320_final.json, tail_cert/r1/. Nothing outside these folders was edited. Needs human review:
 tail_cert_c.py (a copy of the reviewed-in-principle call_count script), the A2 modelling, and the cap's A2a bridge.
