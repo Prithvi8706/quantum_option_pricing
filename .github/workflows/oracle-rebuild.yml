@@ -1,0 +1,41 @@
+name: Capped oracle rebuild
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+      - name: Install numerical dependencies
+        run: python3 -m pip install -r results/oracle_cost/m_lock/rebuild/requirements.txt
+      - name: Test feedback, bias and contract boundaries
+        run: python3 -m unittest -v research.oracle_cost.test_release
+      - name: Regenerate and compare both builds
+        run: bash results/oracle_cost/m_lock/rebuild/all.sh "$RUNNER_TEMP/oracle"
+      - name: Retain rebuild reports and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oracle-rebuild
+          path: |
+            ${{ runner.temp }}/oracle/log_*.txt
+            ${{ runner.temp }}/oracle/*.log
+            ${{ runner.temp }}/oracle/*.json
+            ${{ runner.temp }}/oracle/reaction/*
+            ${{ runner.temp }}/oracle/*_pf/price_fixed.json
+            ${{ runner.temp }}/oracle/phase_check.jsonl
+            ${{ runner.temp }}/oracle/s4_l145d14/step4_splice.json
+            ${{ runner.temp }}/oracle/f300/fold.json
+            ${{ runner.temp }}/oracle/f*/source.json
+            ${{ runner.temp }}/oracle/f*/schedule_capped.json
+            ${{ runner.temp }}/oracle/*_cr/step_*/source.json
+            ${{ runner.temp }}/oracle/*_cr/step_*/schedule_capped.json

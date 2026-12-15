@@ -1,5 +1,7 @@
 # Suggested v4 edits: the layer time as a reaction time (11 Dec 2026, not applied)
 
+> **Historical snapshot.** The v4 analysis predates the charged combination result. Its tables, floors and conclusions require re-evaluation. The capped hardware allocation is 0.0068. Read the [capped candidate](../../results/oracle_cost/m_lock/CANDIDATE.md) for current assumptions, figures and release checks.
+
 `FRONTIER_NEGATIVE_RESULT_DRAFT_v4.md` is left unchanged. As with `V3_EDITS_CURRENT.md`, these edits go into the
 next version only after the human checks listed in v4's status block (P2, A2a, U1) and, for edit 5, the review
 items in `results/oracle_cost/m_lock/LOCKED.md`.

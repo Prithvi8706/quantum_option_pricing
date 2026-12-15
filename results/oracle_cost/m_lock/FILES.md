@@ -1,5 +1,7 @@
 # Review guide: every file on dev since 966ba3c9
 
+> **Historical snapshot.** Figures below use zero feedback wait unless labelled otherwise. Read the [capped candidate](CANDIDATE.md) for current assumptions, figures and release checks.
+
 Base: dev `966ba3c9`. Everything here comes from the oracle-cost branch (77d0b0e4), the M lock and
 the pair-lemma doc. 352 files besides this guide; 352 are new and 0 existing files changed.
 No file that was on dev before is modified, so nothing here can change an earlier result.
@@ -15,10 +17,10 @@ is set per folder; for scripts it says what the script's outputs carry.
 Review column: **R1..R6** read these first, in order. **new** is new code that only AI review has seen.
 **analysis** is measured but not part of the locked build. **doc** is text.
 
-## Headline (from `results/oracle_cost/m_lock/LOCKED.md`)
+## Historical zero-wait comparison (from `results/oracle_cost/m_lock/LOCKED.md`)
 
 M multi-target CNOT 4.958 with batch overlap (5.052 serial), CX tree 7.740, copies free 3.929,
-every 2-qubit Clifford charged 110.2; bias 3.432e-4 of 5.5e-4. All comp from meas depths.
+multi_all with merged stars 110.2; bias 3.432e-4 of 5.5e-4. All comp from meas depths.
 
 These M values hold at a 100 ns logical layer, Fowler's 2012 idealised limit with instant decoding. At published
 reaction times of 1 us and 10 us, multi M is 49.6 and 495.8; the build beats classical (M < 10) only at about 202 ns
@@ -45,21 +47,20 @@ schedules. Break-even moves to about 259 ns (multi). All comp from meas depths.
       independence is assumed (as in U1).
 - [ ] 100 ns layer time. It is Fowler's 2012 idealised limit; published reaction times are 1 to 10 us (multi M 49.6
       to 495.8). Break-even M = 10 needs about 202 ns (multi), 129 ns (tree), 268 ns (free). See `REACTION_TIME.md`.
-- [ ] multi_all: if every 2-qubit Clifford costs a layer, M is about 110.
-- [ ] The old bias gap, 1.777e-4 vs 2.130e-4, is still unexplained.
+- [ ] multi_all: with merged Clifford stars, M is about 110.
+- [ ] Withdraw the 2.130e-4 comparison pending recovery of its source.
 - [ ] Human review of P2, A2a and U1 remains the gate for any claim.
 - [ ] Combination build: `combo_run.py` replaces functions of pinned modules in memory while it runs; each patch
       needs checking against the function it replaces. The fused selector is checked on 641 + 2,632 basis cases and a
       toy statevector, not a full-iterate statevector run.
 
-`LOCKED.md` still says "local only, not pushed" in its title; it was written before this push and is left
-unchanged so its hash in `LOCKED.json` stays valid. (Checked 11 Dec: `LOCKED.json` holds no hash of `LOCKED.md`;
-its file hashes cover results and scripts only. So the 11 Dec edit to item 4 of `LOCKED.md` breaks no pin.)
+`LOCKED.json` pins selected result and script bytes. It contains no hash for `LOCKED.md`.
+The 91 historical pins describe df7c6f2c. The new manifest covers the revised sources.
 
 ## Checks rerun on this tree before the push
 
 - `bias_lock` rerun: total 3.43188e-4, headroom 2.068e-4, lever file byte-identical to the committed one.
-- All 91 sha256 entries in `LOCKED.json` match the files in this tree; the 9 in `bias_lock.json` match too.
+- All 91 sha256 entries in `LOCKED.json` matched the original tree; the 9 in `bias_lock.json` match too.
 - `phase_oracle check 183459 71 62`: toy max difference 8.3e-17; 848/848 exact for ip, ip fused, fresh,
   fresh fused.
 - Not rerun here: the 8-seed replays and `lock_m` (they need the large scratch builds listed in
@@ -71,7 +72,7 @@ Read `results/oracle_cost/m_lock/combo/COMBO.md` first. No file hashed in `LOCKE
 
 | File | What it is | Numbers | Review |
 |---|---|---|---|
-| `research/oracle_cost/combo_run.py` | Runs a pinned pipeline module with the combination's hooks patched in at run time (fused selector builder, narrow validators for the new ops, the E3 exp formula in the replay, the E3 bias envelope). | builds circuits; its outputs are meas | **C1** (read first) |
+| `research/oracle_cost/combo_run.py` | Runs a pinned pipeline module with the combination's hooks patched in at run time (fused selector builder, narrow validators for the new ops, the E3 exp formula in the replay). | builds circuits; its outputs are meas | **C1** (read first) |
 | `research/oracle_cost/combo_leaves.py` | The new leaf circuits: cmulrows, onehot, onehot_shift, madd, avgrows and the fused selector, with simulators. | builds circuits; its outputs are meas | **C2** |
 | `research/oracle_cost/combo_cuts.py` | Rewrites the locked graph with C3, S1, E3 and A1; exhaustive E3 error proof; leaf and graph checks; the bias splice. | builds circuits; E3 proof is meas | **C3** |
 | `research/oracle_cost/combo_ext.py` | Graph evaluation, interval bounds and storage masks for the new ops, without editing the pinned modules. | builds circuits; its outputs are meas | new |

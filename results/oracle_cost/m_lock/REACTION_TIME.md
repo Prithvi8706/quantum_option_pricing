@@ -1,5 +1,7 @@
 # M of the locked build depends on the logical reaction time (11 Dec 2026)
 
+> **Historical snapshot.** Figures below use zero feedback wait unless labelled otherwise. Read the [capped candidate](CANDIDATE.md) for current assumptions, figures and release checks.
+
 This note restates the claim of the M lock (`LOCKED.md`). It changes no code, no circuit and no number in
 `LOCKED.md` or `LOCKED.json`. It only adds the layer time as an explicit condition on the claim.
 

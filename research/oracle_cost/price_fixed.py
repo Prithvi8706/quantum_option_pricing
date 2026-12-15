@@ -35,7 +35,7 @@ from research.oracle_cost import copy_charged as CCH  # noqa: N812
 from research.oracle_cost import step6_mbu as M  # noqa: N812
 from research.oracle_cost import unlookup as UL  # noqa: N812
 from research.oracle_cost.copy_redesign import regroup
-from research.oracle_cost.step2_reflection import make_tree_reflection
+from research.oracle_cost.checked_reflection import checked_reflection
 from research.oracle_cost.step5_selector import COEF, B, W, YB, build_csa_selector
 
 MODELS = ("v4", "free", "multi", "tree", "multi_all", "tree_all")
@@ -129,11 +129,7 @@ def main(s5_dir, cr_dir, asm_dir, out):
     sel, sel_st = leaf_models(
         sel_g, sel_q, sorted(set(regs["value"]) | set(regs["uniform"]) | {regs["flag"]})
     )
-    n_rand = sum(nd["params"]["bits"] for nd in target["nodes"] if nd["op"] == "input") + 53
-    _, spec = make_tree_reflection(n_rand)
-    ref_g = np.load(asm_dir / "reflection_mbu.npy").tolist()
-    ref_q = max(spec["qubits"], max(max(r[1:]) for r in ref_g) + 1)
-    ref, ref_st = leaf_models(ref_g, ref_q, sorted(set(spec["random"]) | {spec["control"]}))
+    ref, ref_st = leaf_models(*checked_reflection(asm_dir, target, B))
     ul = (
         json.loads((Path(cr["unlookup"]) / "unlookup.json").read_text())
         if Path(cr["unlookup"]).exists()

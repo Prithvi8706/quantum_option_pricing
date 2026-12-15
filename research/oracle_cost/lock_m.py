@@ -13,7 +13,7 @@ batch_overlap.one_pass, so the batch fan-out and its overlap use the same fixed 
     M       = 10 (N max(iterate, supply) + STEP7_OVERHEAD) 1e-7 / T_C
 The selector depths are measured here on the assembled selector (selector_mbu.npy), whose gate
 list is first checked equal to the MBU transform of a fresh build of the same constant and builder,
-so the register list used as io is the right one. The reflection depths come from price_fixed.json.
+so the register list used as io is the right one. Reflection gates are rebuilt and their depths checked against price_fixed.
 "serial" is a rebuilt gate list (the replay sees it); "consts", "overlap" and "both" are pricing
 changes of batch_overlap and need review as that file says.
 Run: python3 -m research.oracle_cost.lock_m <cr_dir> <price_fixed.json or its log> <asm_dir>
@@ -69,24 +69,23 @@ def selector_depths(asm_dir, c, b, yb, builder):
     return depth, int(st["ccx_mbu"]), sha
 
 
-def reflection_depths(asm_dir, target):
-    """The controlled reflection's depths, as price_fixed computes them."""
+def reflection_depths(asm_dir, target, b):
+    from research.oracle_cost.checked_reflection import checked_reflection
     from research.oracle_cost.price_fixed import leaf_models
-    from research.oracle_cost.step2_reflection import make_tree_reflection
 
-    n_rand = sum(nd["params"]["bits"] for nd in target["nodes"] if nd["op"] == "input") + 53
-    _, spec = make_tree_reflection(n_rand)
-    ref_g = np.load(Path(asm_dir) / "reflection_mbu.npy").tolist()
-    ref_q = max(spec["qubits"], max(max(r[1:]) for r in ref_g) + 1)
-    return leaf_models(ref_g, ref_q, sorted(set(spec["random"]) | {spec["control"]}))[0]
+    return leaf_models(*checked_reflection(asm_dir, target, b))[0]
 
 
-def load_pf(pf_path, asm_dir):
+def load_pf(pf_path, asm_dir, b):
     """price_fixed.json, or its log (leaf lines) when the run is still batching."""
+    target = json.loads((Path(asm_dir) / "target.json").read_text())
+    depth = reflection_depths(asm_dir, target, b)
     pf_path = Path(pf_path)
     if pf_path.suffix == ".json":
         pf = json.loads(pf_path.read_text())
-        return pf["leaves"], pf["reflection"]["depth"]
+        if pf["reflection"]["depth"] != depth:
+            raise ValueError("stale reflection depths in price_fixed")
+        return pf["leaves"], depth
     leaves = {}
     for line in pf_path.read_text().splitlines():
         d = json.loads(line)
@@ -97,8 +96,7 @@ def load_pf(pf_path, asm_dir):
             leaves[k[len("unlookup-") :]]["unlookup_depth"] = v
         else:
             leaves[k] = v
-    target = json.loads((Path(asm_dir) / "target.json").read_text())
-    return leaves, reflection_depths(asm_dir, target)
+    return leaves, depth
 
 
 def financial(cr_dir, name, cr, depth_f, depth_i, consts_on, overlap, models=MODELS):
@@ -128,7 +126,7 @@ def main(cr_dir, pf_json, asm_dir, cby, builder, n_calls, fused, out):
     c, b, yb = (int(x) for x in cby.split(","))
     n_calls, fused = int(n_calls), fused not in ("0", "", "no")
     cr = json.loads((Path(cr_dir) / "copy_redesign.json").read_text())
-    leaves, ref = load_pf(pf_json, asm_dir)
+    leaves, ref = load_pf(pf_json, asm_dir, b)
     fwd = {k: v["depth"] for k, v in leaves.items()}
     inv = {k: v.get("unlookup_depth", v["depth"]) for k, v in leaves.items()}
     sel, sel_ccx, sel_sha = selector_depths(asm_dir, c, b, yb, builder)

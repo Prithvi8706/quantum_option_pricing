@@ -1,6 +1,8 @@
 # Combination C3 + S1 + E3 + A1 built into the gate list (11 Dec 2026)
 
-Branch `combo-c3s1e3a1` off dev `674a8be1`, local only, not pushed. This is a new build next to the lock. It
+> **Historical snapshot.** Figures below use zero feedback wait unless labelled otherwise. Read the [capped candidate](../CANDIDATE.md) for current assumptions, figures and release checks.
+
+Originally built locally off `674a8be1` on 11 December. This is a new build next to the lock. It
 does not replace the numbers in `../LOCKED.md`, and no file pinned in `../LOCKED.json` was changed.
 
 Labels as in `../LOCKED.md`: **meas** measured by a run in this folder, **comp** computed from measured inputs,
@@ -10,14 +12,14 @@ as leaf depths from its part report, with no gate list built and no replay.
 
 ## The four cuts
 
-| Cut | What changes in the circuit | Calls per iterate |
+| Cut | What changes in the circuit | Calls per pass |
 |---|---|---|
 | C3 | The correlation multiply keeps its partial-product rows (no final adder); the rows go straight into the date's prefix carry-save sum. Two new 208-argument csum leaves replace the old ones. | 468 cmul become 468 cmulrows |
 | S1 | One-hot exp shift: the clipped shift count is decoded into 32 flags in an earlier batch, then a depth-1 one-hot shifter replaces the barrel shifter. | 416 onehot + 416 ohshift |
 | E3 | Linear second table: exp_hi now holds two columns (A0, A1), and t = A0 + ((A1 c) >> 13) with a 28x13 multiply-add replaces the exp_mid lookup and the exp add. | 416 lookup2 + 416 madd; 416 exp_mid lookups gone |
 | A1 | Carry-save average compare: the average sum stops before its final add and hands the pair (S, C) to a fused selector that compares S + C with the shifted strike constant D = 3792734573687734272. | 1 avgrows, fused selector |
 
-Leaf calls per Grover iterate: 6,721 before, 6,305 after (meas, `combo_cuts.json`).
+Leaf calls per forward or inverse pass: 6,721 before, 6,305 after (meas, `combo_cuts.json`).
 
 ## M next to the combination run
 
@@ -36,7 +38,7 @@ Same formula as the lock: M = 10 (N max(iterate, supply) + 597,280) t / 8.886479
 | Reaction time for M = 10, multi | 261 ns | **259.3 ns** (comp) | 201.7 ns |
 | Reaction time for M = 10, tree | 165.3 ns | **164.8 ns** (comp) | 129.2 ns |
 | Reaction time for M = 10, free | 346.5 ns | **346.5 ns** (comp) | 268.4 ns |
-| Toffolis per call | -1,563,256 vs lock (est) | **8,422,678** (meas), -1,921,352 vs lock | 10,344,030 |
+| Toffolis per call | -1,563,256 vs lock (est) | **8,421,154** (comp), -1,922,065 vs lock | 10,343,219 |
 | Peak logical qubits | 9,466,513 (lock value reused) | **9,484,129** (meas) | 9,466,513 |
 | Bias | 3.507e-4 | **3.507e-4** (comp, `bias_lock.json`) | 3.432e-4 |
 
@@ -53,8 +55,8 @@ layers per call (comp).
    lock's in-place selector costs 14, 16, 22 (meas, `lock_m.json` against `../f300/lock_m.json`). The
    combination run kept the selector at the lock's depth. The financial part is 371 layers under multi after overlap (370 implied
    by the combination run) and 602 under tree (602 implied). Net: multi +3 layers, tree +2.
-2. **More Toffolis saved than estimated.** The built gate list has 1,921,352 fewer Toffolis per call than the lock;
-   the combination run estimated 1,563,256. T supply drops to 336.85 layers at 100 ns, so free M at 100 ns is 3.211
+2. **More Toffolis saved than estimated.** The phase iterate saves 1,922,065 CCX. The two-selector subtotals were 8,422,678 and 10,344,030, a difference of 1,921,352.
+   The combination run estimated 1,563,256. T supply drops to 336.85 layers at 100 ns, so free M at 100 ns is 3.211
    instead of 3.345. Free is depth bound (302 layers) above about 111.5 ns, so the 1 us value and the break-even
    time do not change.
 3. **E3's table undo depth is unchanged.** The two-column exp_hi table is undone by measurement at Toffoli depth 6,
@@ -86,9 +88,9 @@ layers per call (comp).
 - After the style fixes to the new scripts (ruff check and format: clean), the graph rewrite and its checks were
   rerun: `combo_cuts.json`, `combo_checks.json`, the rewritten graph and the schedule are byte-equal, apart from
   scratch paths.
-- All 91 file hashes in `../LOCKED.json` still match.
+- All 91 file hashes matched at df7c6f2c. See the candidate manifest for revised files.
 
-## How it is built without touching pinned files
+## Original wrapper at df7c6f2c
 
 `LOCKED.json` pins the sha256 of the scripts the lock ran, so none of them was edited. The new code is five new
 files in `research/oracle_cost/`:
@@ -111,33 +113,13 @@ replaced in memory while `combo_run` runs.
 2. The fused selector (`combo_leaves.fused_selector`) is new and is checked on basis states and a toy statevector,
    not by a full-iterate statevector run, like the lock's phase oracle.
 3. E3 changes rounding in the exponential; the exhaustive bound and the bias certificate cover it, and the bias
-   envelope adds 2 floor units per increment for the extra rounding step (`combo_run.envelope`).
+   envelope now adds the two C3 floor units directly in `lever_bias.envelope`.
 4. Every item in `../LOCKED.md` "Needs human review" still applies, above all the 100 ns layer time
    (`../REACTION_TIME.md`).
 
-## Reproduce
+## Reproduction
 
-```
-S=<scratch>; R=<repo>; cd $R; export PYTHONPATH=.; M=results/oracle_cost/m_lock
-# 1. the locked build, as in ../LOCKED.md
-run_chain.sh; OPTS=fold,barrier,topbit,merge,clip,fuse ORACLE_COST_SELECTOR_COEF=300 \
-ORACLE_COST_SELECTOR_BUILD=ip ORACLE_COST_SELECTOR=183459,71,62 TCARGS="60 12 1e-7" run_stack.sh f300
-# 2. the combination (ORACLE_COST_SELECTOR_BUILD must be unset)
-unset ORACLE_COST_SELECTOR_BUILD
-export ORACLE_COST_COMBO_D=3792734573687734272 ORACLE_COST_SELECTOR=183459,71,62 ORACLE_COST_SELECTOR_COEF=300
-export R S; $M/combo/run_stack_combo.sh fc $S/f300   # combo_cuts, step6_mbu, step6_assemble, unlookup, copy_redesign, batch_overlap
-C="python3 -m research.oracle_cost.combo_run"
-$C price_fixed $S/fc $S/fc_cr $S/fc_asm $S/fc_pf
-$C lock_m $S/fc_cr $S/fc_pf/price_fixed.json $S/fc_asm 183459,71,62 fused 82950 1 $M/combo/lock_m.json
-$C phase_oracle price $S/fc_cr $S/fc_bo.json $S/fc_asm $M/combo/phase_oracle_price.json 82950 1
-$C lever_replay $S/fc_cr/step_wv4_s0 8 $M/combo/replay8_wv4_s0.json 0 $S/fc_cr/unlookup
-$C lever_replay $S/fc_cr/step_wtree_s0 8 $M/combo/replay8_wtree_s0.json 0 $S/fc_cr/unlookup
-$C combo_cuts splice $M/step4_splice.json $S/fc/combo_cuts.json $M/combo/step4_splice.json
-$C bias_lock $M/combo/step4_splice.json $M/f300/fold.json results/call_count/tail_cert/r1/tail_cert.json \
-  $M/combo/bias_lock.json
-python3 -m research.oracle_cost.combo_checks 3792734573687734272 183459 71 $M/combo/phase_check.json
-```
-
-`run_stack_combo.sh` (in this folder) runs the same steps as `run_stack.sh`, each through `combo_run`.
-Large inputs that are not committed are listed with their sha256 in `uncommitted_inputs_sha256.json`.
-Packages installed in the cloud copy for these runs: numpy 2.5.3, scipy 1.18.1, numba 0.68.1, mpmath 1.4.1.
+Use [the clean release pipeline](../CANDIDATE.md#evidence-and-release-gates). It replaces the
+original local paths, builds both combinations of scripts and checks all ten price schedules
+per build. The direct and wrapper bias paths now share one calculation.
+Original package versions were numpy 2.5.3, scipy 1.18.1, numba 0.68.1 and mpmath 1.4.1.

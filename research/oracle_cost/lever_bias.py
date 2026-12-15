@@ -4,7 +4,7 @@ bias_scan.certify.
 Reads the lever's proofs (step4_splice.json: proofs.constants with natural-log-domain literal
 errors, proofs.error
 with the exponential's relative error alpha) and rebuilds the log-prefix envelope outward:
-    per_increment = (e_common + e_idio) * B + e_drift + 2 * ln2_hi * EPS
+    per_increment = (e_common + e_idio) * B + e_drift + (2 + extra) * ln2_hi * EPS
     initial       = e_initial
 B is the pinned Box-Muller internal radius (as in the archived per-increment record), EPS = 2^-40
 the raw floor.
@@ -31,13 +31,22 @@ LN2_HI = F("0.6931471805599454")
 LOWER_CLAMP_BASE2 = -12193974156572
 
 
+def floor_units(proofs):
+    """Current C3+S1+E3+A1 splice requires two extra raw units. Fail closed on drift."""
+    extra = proofs.get("extra_floor_units_per_increment", 0)
+    expected = 2 if "combo_e3" in proofs["error"] else 0
+    if type(extra) is not int or extra != expected:
+        raise ValueError(f"expected {expected} extra floor units per increment, got {extra!r}")
+    return 2 + extra
+
+
 def envelope(proofs):
     sys.set_int_max_str_digits(0)
     radius = json.loads(A2A.INPUTS["radius"].read_text())
     B = A2A.ex(radius["internal_radius_upper"])
     c = proofs["constants"]
     e = {k: F(c[k]["log_domain_error_upper_text"]) for k in ("common", "idio", "drift", "initial")}
-    per = (e["common"] + e["idio"]) * B + e["drift"] + 2 * LN2_HI * A2A.EPS
+    per = (e["common"] + e["idio"]) * B + e["drift"] + floor_units(proofs) * LN2_HI * A2A.EPS
     return per, e["initial"], B
 
 
@@ -45,6 +54,10 @@ def main(splice, out, alpha=None):
     sys.set_int_max_str_digits(0)
     res = json.loads(Path(splice).read_text())
     proofs = res["proofs"]
+    combo = res.get("combo_cuts")
+    if combo is not None or "combo_e3" in proofs["error"]:
+        if not combo or combo["cuts"] != ["C3", "S1", "E3", "A1"] or floor_units(proofs) != 4:
+            raise ValueError("unsupported or incomplete combination splice")
     per, init, B = envelope(proofs)
     alpha = F(alpha) if alpha is not None else F(proofs["error"]["alpha_upper_text"])
     law = AL.build_law(18, 22, 14, 27)

@@ -1,4 +1,6 @@
-# M lock, Dec 7 2026 (branch `lock`, local only, not pushed)
+# M lock, Dec 7 2026 (archived)
+
+> **Historical snapshot.** Figures below use zero feedback wait unless labelled otherwise. Read the [capped candidate](CANDIDATE.md) for current assumptions, figures and release checks.
 
 M = quantum time / (classical 8.886479314695709 s / 10), with N calls and iterate depth d:
 M = 10 (N d + 597,280) 1e-7 / 8.886479314695709. Labels: **meas** measured by a run in this
@@ -26,7 +28,7 @@ build sits next to them until it is reviewed.
 | Bias | 3.432e-4 | 3.507e-4 (comp) |
 | 8-seed replay, wv4_s0 and wtree_s0 | 8/8, 8/8 | 8/8, 8/8 (meas) |
 
-No file hashed in `LOCKED.json` was edited; the combination runs the pinned modules through a new wrapper,
+At df7c6f2c the original hashes still matched. In that snapshot the combination runs the pinned modules through a new wrapper,
 `research/oracle_cost/combo_run.py`, which is the first thing to review.
 
 ## M under the review-fixed depth models (copies and erases charged, fixed tree rule)
@@ -34,9 +36,9 @@ No file hashed in `LOCKED.json` was edited; the combination runs the pinned modu
 | Price | Rebuilt gates (serial) | With batch overlap (pricing only) |
 |---|---:|---:|
 | free (copies free) | 3.929 | 3.929 (supply bound) |
-| **multi** (multi-target CNOT, headline) | 5.052 (d 534) | **4.958** (d 524) |
+| **multi** (multi-target CNOT, historical) | 5.052 (d 534) | **4.958** (d 524) |
 | tree (2-qubit CX doubling trees) | 8.039 (d 854) | 7.740 (d 822) |
-| multi_all (every 2-qubit Clifford charged) | 110.30 | 110.20 |
+| multi_all (Clifford stars merged) | 110.30 | 110.20 |
 
 All comp from meas depths (`f300/lock_m.json`). Same circuit priced by copy_redesign's older
 models: free 3.929, multi 4.940, tree 7.488 (`f300/phase_oracle_price.json`).
@@ -81,8 +83,8 @@ multi 9.437, tree 16.433, multi_all 144.2. Under the older models: 6.870 / 9.459
    2012 idealised limit with instant decoding. v4's layer is a reaction step, and published reaction
    times are 1 us (optimistic) to 10 us (common), giving multi M 49.6 to 495.8 (comp, linear scaling).
    The build beats classical (M < 10) only at a layer time of about 202 ns or less (multi).
-5. multi_all: if every 2-qubit Clifford costs a layer, M is about 110.
-6. From the cuts work: the old bias gap 1.777e-4 vs 2.130e-4 is still unexplained.
+5. multi_all: with merged Clifford stars, M is about 110.
+6. Only 1.777e-4 was reproduced. The 2.130e-4 comparison is withdrawn.
 
 ## Option not taken: $25.60 cap (c = 320, N = 79,944)
 
@@ -90,24 +92,9 @@ est: the same depths give multi 4.781 (with overlap) or 4.871 (serial), tree 7.4
 c = 320 selector constant rebuilt and its fold term added to a bias of 5.117e-4 (headroom about
 3.7e-5). Not built.
 
-## Reproduce
+## Reproduction
 
-```
-S=<scratch>; R=<repo>
-OPTS=fold,barrier,topbit,merge,clip,fuse ORACLE_COST_SELECTOR_COEF=300 \
-ORACLE_COST_SELECTOR_BUILD=ip ORACLE_COST_SELECTOR=183459,71,62 TCARGS="60 12 1e-7" \
-  run_stack.sh f300        # tail_cuts, step6_mbu, step6_assemble, unlookup, copy_redesign, batch_overlap
-python3 -m research.oracle_cost.price_fixed $S/f300 $S/f300_cr $S/f300_asm $S/f300_pf
-python3 -m research.oracle_cost.lock_m $S/f300_cr $S/f300_pf/price_fixed.json $S/f300_asm \
-  183459,71,62 ip 82950 1 f300/lock_m.json
-python3 -m research.oracle_cost.phase_oracle price $S/f300_cr $S/f300_bo.json $S/f300_asm \
-  f300/phase_oracle_price.json 82950 1
-python3 -m research.oracle_cost.phase_oracle check 183459 71 62
-python3 -m research.oracle_cost.lever_replay $S/f300_cr/step_wv4_s0 8 out.json 0 $S/f300_cr/unlookup
-python3 -m research.oracle_cost.bias_lock step4_splice.json f300/fold.json \
-  results/call_count/tail_cert/r1/tail_cert.json bias_lock.json
-```
-
-`$S/cs` is the head carry-save step-5 dir. Large inputs that are not committed are listed with
-their sha256 in `uncommitted_inputs_sha256.json`; every committed file and script is hashed in
-`LOCKED.json`.
+Use [the clean release pipeline](CANDIDATE.md#evidence-and-release-gates). It creates the
+carry-save input, regenerates price_fixed, and writes to a new scratch directory.
+`uncommitted_inputs_sha256.json` records selected original inputs. Some include historical
+absolute paths. `LOCKED.json` covers selected files at the original commit.

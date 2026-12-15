@@ -1,5 +1,4 @@
-"""Run any oracle_cost pipeline module on the C3 + S1 + E3 + A1 combination build (Dec 11) with no
-edit to a file pinned in results/oracle_cost/m_lock/LOCKED.json.
+"""Run an oracle_cost pipeline module on the C3 + S1 + E3 + A1 combination build.
 
     python -m research.oracle_cost.combo_run <module> [args...]
 
@@ -29,8 +28,7 @@ Before the module is imported, this wrapper patches module attributes in memory 
       the small exhaustive selector cases become fused cases over every (S, C, u).
   lock_m.selector_depths
       builder "fused" builds combo_leaves.fused_selector.
-  lever_bias.envelope
-      adds proofs.extra_floor_units_per_increment raw floors (C3) to the per-increment bound.
+  The shared lever_bias.envelope handles C3 directly, including outside this wrapper.
 
 Every patch keeps the original behaviour for anything that is not part of the combination, so the
 wrapper can also run the locked build (checked: see results/oracle_cost/m_lock/combo/COMBO.md).
@@ -60,7 +58,7 @@ _BG_CACHE = {}
 
 def _fingerprint(target):
     return hashlib.sha256(
-        json.dumps([target["nodes"], target["outputs"]], sort_keys=True).encode()
+        json.dumps(target, sort_keys=True).encode()
     ).hexdigest()
 
 
@@ -128,7 +126,7 @@ def narrow_validators(mapping, leaf_dir):
             if combo:
                 bounds, _ = bound_graph(target)
                 nodes = [n for n in target["nodes"] if n["op"] != "input"]
-                for node, call in zip(nodes, source["forward_calls"]):
+                for node, call in zip(nodes, source["forward_calls"], strict=True):
                     if call["leaf"] in combo:
                         CC.validate(target, node, metadata[call["leaf"]], bounds)
                         proved += 1
@@ -323,22 +321,6 @@ def selector_depths(asm_dir, c, b, yb, builder):
 
 
 LM.selector_depths = selector_depths
-
-# ---------------------------------------------------------------- lever_bias
-from fractions import Fraction  # noqa: E402
-
-from research.oracle_cost import lever_bias as LB  # noqa: E402, N812
-
-_ENV = LB.envelope
-
-
-def envelope(proofs):
-    per, init, B = _ENV(proofs)
-    extra = Fraction(proofs.get("extra_floor_units_per_increment", 0))
-    return per + extra * LB.LN2_HI * LB.A2A.EPS, init, B
-
-
-LB.envelope = envelope
 
 # ---------------------------------------------------------------- run
 if __name__ == "__main__":
