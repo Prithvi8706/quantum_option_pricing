@@ -154,10 +154,10 @@ Read `results/oracle_cost/m_lock/combo/COMBO.md` first. No file hashed in `LOCKE
 
 | File | What it is | Numbers | Review |
 |---|---|---|---|
-| `research/error_budget/aux/bias_grid.py` | Bias certificate (alias_law via bias_scan.certify) for coarser loader / fewer fraction bits, on the d=14 lever stack. Reproduces 2.9015348537607025e-4 at (q18 p22 h14, per 4.6287e-12, init 8.78e-14, alpha 1.0330e-8) firs ... | comp (helper scan) | new |
-| `research/error_budget/aux/lookup_depth.py` | Depth of the exp lookup leaves (redesigned select-swap, copy_leaves) for d = 14 and d = 15 splits. Tables built from narrow_exp's formulas; leaf priced with copy_charged.all_modes (free / multi / tree). | comp (helper scan) | new |
-| `research/error_budget/aux/lt_depth.py` | (no docstring) | comp (helper scan) | new |
-| `research/error_budget/aux/sel_scan.py` | (no docstring) | comp (helper scan) | new |
+| `research/error_budget/auxiliary/bias_grid.py` | Bias certificate (alias_law via bias_scan.certify) for coarser loader / fewer fraction bits, on the d=14 lever stack. Reproduces 2.9015348537607025e-4 at (q18 p22 h14, per 4.6287e-12, init 8.78e-14, alpha 1.0330e-8) firs ... | comp (helper scan) | new |
+| `research/error_budget/auxiliary/lookup_depth.py` | Depth of the exp lookup leaves (redesigned select-swap, copy_leaves) for d = 14 and d = 15 splits. Tables built from narrow_exp's formulas; leaf priced with copy_charged.all_modes (free / multi / tree). | comp (helper scan) | new |
+| `research/error_budget/auxiliary/lt_depth.py` | (no docstring) | comp (helper scan) | new |
+| `research/error_budget/auxiliary/sel_scan.py` | (no docstring) | comp (helper scan) | new |
 | `research/error_budget/budget.py` | Error-budget levers (Dec 7): how far M moves when the spare bias reserve is spent, under v4's own rules. | comp | new |
 | `research/error_budget/cap320_final.py` | The $25.60 cap (c' = 320): selector checks, N, M and total bias. | comp; the $25.60 M is est (selector not rebuilt) | new |
 | `research/error_budget/tail_cert_c.py` | Certificate for the clipping bias of a payoff cap S' = 8192/c' (copy of research/call_count/tail_cert.py with c' and the seed taken from the environment, CAP_C and CAP_SEED, and output under results/error_budget/tail_cer ... | meas sample, comp bound | new |
